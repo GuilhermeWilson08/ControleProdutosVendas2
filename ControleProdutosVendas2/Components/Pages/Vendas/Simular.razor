@@ -1,0 +1,513 @@
+﻿@page "/vendas"
+
+@using System.ComponentModel.DataAnnotations
+@using System.Globalization
+@using System.Text.RegularExpressions
+@using ControleProdutosVendas2.Negocio.Entidades
+@using ControleProdutosVendas2.Negocio.Interfaces
+@using ControleProdutosVendas2.Negocio.Servicos
+
+@inject IProdutoRepository ProdutoRepository
+@inject VendaService VendaService
+
+<PageTitle>Simulação de venda</PageTitle>
+
+<div class="page-container">
+
+    <header class="page-header">
+
+        <div class="page-heading">
+
+            <span class="page-eyebrow">
+                OPERAÇÃO DE VENDA
+            </span>
+
+            <h1 class="page-title">
+                Simulação de venda
+            </h1>
+
+            <p class="page-subtitle">
+                Selecione um produto, informe a quantidade
+                e confira o total antes de finalizar.
+            </p>
+
+        </div>
+
+    </header>
+
+    @if (carregando)
+    {
+        <div class="surface loading-card">
+
+            <div class="loading-inline">
+                Carregando produtos...
+            </div>
+
+        </div>
+    }
+    else if (produtos.Count == 0)
+    {
+        <section class="surface empty-state">
+
+            <div class="empty-state-icon">
+                +
+            </div>
+
+            <h2>
+                Nenhum produto disponível
+            </h2>
+
+            <p>
+                Cadastre um produto antes de realizar uma venda.
+            </p>
+
+            <a class="btn btn-primary"
+               href="/produtos/novo">
+                Cadastrar produto
+            </a>
+
+        </section>
+    }
+    else
+    {
+        @if (!string.IsNullOrWhiteSpace(mensagemErro))
+        {
+            <div class="alert alert-danger">
+                @mensagemErro
+            </div>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(mensagemSucesso))
+        {
+            <div class="alert alert-success">
+
+                <strong>
+                    @mensagemSucesso
+                </strong>
+
+                <div class="mt-2">
+
+                    Valor:
+                    <strong>
+                        @valorVendaRealizada.ToString("C2")
+                    </strong>
+
+                    · Estoque restante:
+                    <strong>
+                        @estoqueRestante.ToString("N0")
+                    </strong>
+
+                </div>
+
+            </div>
+        }
+
+        <EditForm Model="@venda"
+                  OnValidSubmit="@FinalizarVenda">
+
+            <DataAnnotationsValidator />
+
+            <div class="sale-grid">
+
+                <section class="surface form-card">
+
+                    <div class="form-section">
+
+                        <h2 class="form-section-title">
+                            Dados da venda
+                        </h2>
+
+                        <p class="form-section-description">
+                            Informe o produto e a quantidade desejada.
+                        </p>
+
+                        <div class="mb-4">
+
+                            <label class="form-label">
+                                Produto
+                            </label>
+
+                            <InputSelect class="form-select"
+                                         @bind-Value="venda.ProdutoId">
+
+                                <option value="0">
+                                    Selecione um produto
+                                </option>
+
+                                @foreach (var produtoItem in produtos)
+                                {
+                                    <option value="@produtoItem.Id">
+
+                                        @produtoItem.Nome
+                                        ·
+                                        @produtoItem.PrecoUnitario.ToString("C2")
+
+                                    </option>
+                                }
+
+                            </InputSelect>
+
+                            <ValidationMessage
+                                For="@(() => venda.ProdutoId)"
+                                class="validation-message" />
+
+                        </div>
+
+                        <div>
+
+                            <label class="form-label">
+                                Quantidade desejada
+                            </label>
+
+                            <input type="text"
+                                   class="form-control"
+                                   value="@venda.Quantidade"
+                                   @oninput="AplicarMascaraQuantidade"
+                                   inputmode="numeric"
+                                   autocomplete="off"
+                                   placeholder="1" />
+
+                            <ValidationMessage
+                                For="@(() => venda.Quantidade)"
+                                class="validation-message" />
+
+                            <span class="form-hint">
+                                Exemplo: 2.000
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="form-footer">
+
+                        <button type="submit"
+                                class="btn btn-success"
+                                disabled="@processando">
+
+                            @(processando
+                                ? "Processando..."
+                                : "Finalizar venda")
+
+                        </button>
+
+                    </div>
+
+                </section>
+
+                <aside class="surface sale-summary">
+
+                    <div class="sale-summary-header">
+
+                        <h2 class="surface-title">
+                            Resumo da operação
+                        </h2>
+
+                        <p class="surface-description">
+                            Confira os valores antes de finalizar.
+                        </p>
+
+                    </div>
+
+                    <div class="sale-summary-body">
+
+                        @if (ProdutoSelecionado is null)
+                        {
+                            <div class="empty-state py-4">
+
+                                <p class="mb-0">
+                                    Selecione um produto para visualizar o resumo.
+                                </p>
+
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="context-list">
+
+                                <div class="context-item">
+
+                                    <span class="context-label">
+                                        Produto
+                                    </span>
+
+                                    <strong class="context-value">
+                                        @ProdutoSelecionado.Nome
+                                    </strong>
+
+                                </div>
+
+                                <div class="context-item">
+
+                                    <span class="context-label">
+                                        Preço unitário
+                                    </span>
+
+                                    <strong class="context-value">
+                                        @ProdutoSelecionado.PrecoUnitario.ToString("C2")
+                                    </strong>
+
+                                </div>
+
+                                <div class="context-item">
+
+                                    <span class="context-label">
+                                        Estoque disponível
+                                    </span>
+
+                                    <strong class="context-value">
+                                        @ProdutoSelecionado.QuantidadeEstoque.ToString("N0")
+                                    </strong>
+
+                                </div>
+
+                                <div class="context-item">
+
+                                    <span class="context-label">
+                                        Quantidade
+                                    </span>
+
+                                    <strong class="context-value">
+                                        @QuantidadeNumerica.ToString("N0")
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+                            <div class="sale-total">
+
+                                <span class="sale-total-label">
+                                    Valor total
+                                </span>
+
+                                <strong class="sale-total-value">
+                                    @ValorTotalPrevisto.ToString("C2")
+                                </strong>
+
+                            </div>
+                        }
+
+                    </div>
+
+                </aside>
+
+            </div>
+
+        </EditForm>
+    }
+
+</div>
+
+@code {
+    private static readonly CultureInfo CulturaBrasileira =
+        new("pt-BR");
+
+    private List<Produto> produtos = new();
+
+    private VendaFormulario venda = new();
+
+    private bool carregando = true;
+
+    private bool processando;
+
+    private string? mensagemErro;
+
+    private string? mensagemSucesso;
+
+    private decimal valorVendaRealizada;
+
+    private int estoqueRestante;
+
+    private Produto? ProdutoSelecionado =>
+        produtos.FirstOrDefault(
+            produto =>
+                produto.Id == venda.ProdutoId
+        );
+
+    private int QuantidadeNumerica
+    {
+        get
+        {
+            return TentarObterQuantidade(
+                out var quantidade)
+                    ? quantidade
+                    : 0;
+        }
+    }
+
+    private decimal ValorTotalPrevisto =>
+        ProdutoSelecionado is null
+            ? 0
+            : ProdutoSelecionado.PrecoUnitario
+              * QuantidadeNumerica;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CarregarProdutos();
+    }
+
+    private void AplicarMascaraQuantidade(ChangeEventArgs evento)
+    {
+        var valorDigitado =
+            evento.Value?.ToString() ?? string.Empty;
+
+        var somenteNumeros =
+            Regex.Replace(valorDigitado, @"\D", string.Empty);
+
+        if (string.IsNullOrWhiteSpace(somenteNumeros))
+        {
+            venda.Quantidade = string.Empty;
+            return;
+        }
+
+        somenteNumeros =
+            somenteNumeros.TrimStart('0');
+
+        if (string.IsNullOrWhiteSpace(somenteNumeros))
+        {
+            venda.Quantidade = "0";
+            return;
+        }
+
+        if (decimal.TryParse(
+                somenteNumeros,
+                NumberStyles.None,
+                CultureInfo.InvariantCulture,
+                out var quantidade))
+        {
+            venda.Quantidade =
+                quantidade.ToString(
+                    "N0",
+                    CulturaBrasileira
+                );
+
+            return;
+        }
+
+        venda.Quantidade = somenteNumeros;
+    }
+
+    private bool TentarObterQuantidade(
+        out int quantidade)
+    {
+        return int.TryParse(
+            venda.Quantidade,
+            NumberStyles.Integer |
+            NumberStyles.AllowThousands,
+            CulturaBrasileira,
+            out quantidade
+        );
+    }
+
+    private async Task CarregarProdutos()
+    {
+        try
+        {
+            carregando = true;
+
+            produtos =
+                await ProdutoRepository.ListarAsync();
+        }
+        catch (Exception ex)
+        {
+            mensagemErro =
+                "Não foi possível carregar os produtos.";
+
+            Console.Error.WriteLine(ex);
+        }
+        finally
+        {
+            carregando = false;
+        }
+    }
+
+    private async Task FinalizarVenda()
+    {
+        if (processando)
+        {
+            return;
+        }
+
+        try
+        {
+            processando = true;
+
+            mensagemErro = null;
+            mensagemSucesso = null;
+
+            if (!TentarObterQuantidade(
+                    out var quantidade))
+            {
+                mensagemErro =
+                    "Informe uma quantidade válida.";
+
+                return;
+            }
+
+            if (quantidade <= 0)
+            {
+                mensagemErro =
+                    "A quantidade deve ser maior que zero.";
+
+                return;
+            }
+
+            var resultado =
+                await VendaService.RealizarVendaAsync(
+                    venda.ProdutoId,
+                    quantidade
+                );
+
+            if (!resultado.Sucesso)
+            {
+                mensagemErro =
+                    resultado.Mensagem;
+
+                return;
+            }
+
+            mensagemSucesso =
+                resultado.Mensagem;
+
+            valorVendaRealizada =
+                resultado.ValorTotal;
+
+            estoqueRestante =
+                resultado.EstoqueRestante;
+
+            await CarregarProdutos();
+
+            venda.Quantidade = "1";
+        }
+        catch (Exception ex)
+        {
+            mensagemErro =
+                "Não foi possível finalizar a venda.";
+
+            Console.Error.WriteLine(ex);
+        }
+        finally
+        {
+            processando = false;
+        }
+    }
+
+    private sealed class VendaFormulario
+    {
+        [Range(
+            1,
+            int.MaxValue,
+            ErrorMessage =
+                "Selecione um produto."
+        )]
+        public int ProdutoId { get; set; }
+
+        [Required(
+            ErrorMessage =
+                "Informe a quantidade desejada."
+        )]
+        public string Quantidade { get; set; } =
+            "1";
+    }
+}

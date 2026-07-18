@@ -1,0 +1,105 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <meta name="theme-color"
+          content="#0b1120" />
+
+    <base href="/" />
+
+    <script>
+        (() => {
+            const chave = "studios-ti-theme";
+            const temaSalvo = localStorage.getItem(chave);
+
+            const temaSistema = window.matchMedia(
+                "(prefers-color-scheme: dark)"
+            ).matches
+                ? "dark"
+                : "light";
+
+            const tema = temaSalvo || temaSistema;
+
+            document.documentElement.dataset.theme = tema;
+            document.documentElement.style.colorScheme = tema;
+        })();
+    </script>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="app.css" />
+
+    <link rel="stylesheet"
+          href="ControleProdutosVendas2.styles.css" />
+
+    <HeadOutlet @rendermode="InteractiveServer" />
+</head>
+
+<body>
+
+    <div id="app-loading-screen"
+         class="app-loading-screen"
+         role="status"
+         aria-label="Carregando o sistema">
+
+        <div class="loading-grid"></div>
+
+        <div class="loading-content">
+
+            <div class="loading-logo">
+
+                <span class="loading-logo-mark">
+                    st
+                </span>
+
+                <div>
+                    <strong>
+                        studios.ti
+                    </strong>
+
+                    <span>
+                        Produtos &amp; Vendas
+                    </span>
+                </div>
+
+            </div>
+
+            <div class="loading-title">
+                Preparando seu ambiente
+            </div>
+
+            <div class="loading-description">
+                Carregando produtos, estoque e informações do sistema.
+            </div>
+
+            <div class="loading-progress"
+                 aria-hidden="true">
+
+                <span></span>
+
+            </div>
+
+            <div class="loading-status">
+                SISTEMA DE GESTÃO
+            </div>
+
+        </div>
+
+    </div>
+
+    <Routes @rendermode="InteractiveServer" />
+
+    <script src="js/site.js"></script>
+
+    <script src="_framework/blazor.web.js"></script>
+
+</body>
+
+</html>

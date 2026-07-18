@@ -1,0 +1,543 @@
+﻿@page "/produtos/novo"
+
+@using System.ComponentModel.DataAnnotations
+@using System.Globalization
+@using System.Text.RegularExpressions
+@using ControleProdutosVendas2.Negocio.Entidades
+@using ControleProdutosVendas2.Negocio.Interfaces
+
+@inject IProdutoRepository ProdutoRepository
+@inject NavigationManager Navigation
+
+<PageTitle>Novo produto</PageTitle>
+
+<div class="page-container">
+
+    <header class="page-header">
+
+        <div class="page-heading">
+
+            <a class="btn-ghost"
+               href="/produtos">
+                ← Voltar
+            </a>
+
+            <span class="page-eyebrow mt-3">
+                CADASTRO
+            </span>
+
+            <h1 class="page-title">
+                Novo produto
+            </h1>
+
+            <p class="page-subtitle">
+                Cadastre um novo item com todas as informações necessárias.
+            </p>
+
+        </div>
+
+    </header>
+
+    @if (!string.IsNullOrWhiteSpace(mensagemErro))
+    {
+        <div class="alert alert-danger">
+            @mensagemErro
+        </div>
+    }
+
+    <EditForm Model="@formulario"
+              OnValidSubmit="@SalvarProduto">
+
+        <DataAnnotationsValidator />
+
+        <div class="form-layout">
+
+            <section class="surface form-card">
+
+                <div class="form-section">
+
+                    <h2 class="form-section-title">
+                        Identificação
+                    </h2>
+
+                    <p class="form-section-description">
+                        Informações utilizadas para identificar o produto.
+                    </p>
+
+                    <div class="mb-4">
+
+                        <label class="form-label">
+                            Nome do produto
+                        </label>
+
+                        <InputText class="form-control"
+                                   @bind-Value="formulario.Nome"
+                                   placeholder="Ex.: Monitor Gamer" />
+
+                        <ValidationMessage
+                            For="@(() => formulario.Nome)"
+                            class="validation-message" />
+
+                    </div>
+
+                    <div>
+
+                        <label class="form-label">
+                            Código de barras
+                        </label>
+
+                        <InputText class="form-control"
+                                   @bind-Value="formulario.CodigoBarras"
+                                   placeholder="Digite somente números"
+                                   inputmode="numeric"
+                                   maxlength="50" />
+
+                        <ValidationMessage
+                            For="@(() => formulario.CodigoBarras)"
+                            class="validation-message" />
+
+                        <span class="form-hint">
+                            O código de barras deve ser único.
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="form-section">
+
+                    <h2 class="form-section-title">
+                        Estoque e valor
+                    </h2>
+
+                    <p class="form-section-description">
+                        Defina o preço, a quantidade inicial e a validade.
+                    </p>
+
+                    <div class="row g-4">
+
+                        <div class="col-12 col-md-6">
+
+                            <label class="form-label">
+                                Preço unitário
+                            </label>
+
+                            <input type="text"
+                                   class="form-control"
+                                   value="@formulario.Preco"
+                                   @oninput="AplicarMascaraPreco"
+                                   inputmode="numeric"
+                                   autocomplete="off"
+                                   placeholder="0,00" />
+
+                            <ValidationMessage
+                                For="@(() => formulario.Preco)"
+                                class="validation-message" />
+
+                            <span class="form-hint">
+                                Exemplo: 2.000,00
+                            </span>
+
+                        </div>
+
+                        <div class="col-12 col-md-6">
+
+                            <label class="form-label">
+                                Quantidade em estoque
+                            </label>
+
+                            <input type="text"
+                                   class="form-control"
+                                   value="@formulario.Quantidade"
+                                   @oninput="AplicarMascaraQuantidade"
+                                   inputmode="numeric"
+                                   autocomplete="off"
+                                   placeholder="0" />
+
+                            <ValidationMessage
+                                For="@(() => formulario.Quantidade)"
+                                class="validation-message" />
+
+                            <span class="form-hint">
+                                Exemplo: 2.000
+                            </span>
+
+                        </div>
+
+                        <div class="col-12">
+
+                            <label class="form-label">
+                                Data de validade
+                            </label>
+
+                            <InputDate class="form-control"
+                                       @bind-Value="formulario.DataValidade"
+                                       ParsingErrorMessage="Informe uma data de validade válida." />
+
+                            <ValidationMessage
+                                For="@(() => formulario.DataValidade)"
+                                class="validation-message" />
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="form-footer">
+
+                    <button type="submit"
+                            class="btn btn-primary"
+                            disabled="@salvando">
+
+                        @(salvando
+                            ? "Salvando..."
+                            : "Cadastrar produto")
+
+                    </button>
+
+                    <a class="btn btn-outline-secondary"
+                       href="/produtos">
+                        Cancelar
+                    </a>
+
+                </div>
+
+            </section>
+
+            <aside class="surface context-card">
+
+                <h2 class="context-card-title">
+                    Sobre o cadastro
+                </h2>
+
+                <div class="context-list">
+
+                    <div class="context-item">
+
+                        <span class="context-label">
+                            Código de barras
+                        </span>
+
+                        <strong class="context-value">
+                            Único
+                        </strong>
+
+                    </div>
+
+                    <div class="context-item">
+
+                        <span class="context-label">
+                            Quantidade mínima
+                        </span>
+
+                        <strong class="context-value">
+                            0
+                        </strong>
+
+                    </div>
+
+                    <div class="context-item">
+
+                        <span class="context-label">
+                            Preço mínimo
+                        </span>
+
+                        <strong class="context-value">
+                            R$ 0,01
+                        </strong>
+
+                    </div>
+
+                    <div class="context-item">
+
+                        <span class="context-label">
+                            Formato monetário
+                        </span>
+
+                        <strong class="context-value">
+                            2.000,00
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </aside>
+
+        </div>
+
+    </EditForm>
+
+</div>
+
+@code {
+    private static readonly CultureInfo CulturaBrasileira =
+        new("pt-BR");
+
+    private ProdutoFormulario formulario = new();
+
+    private bool salvando;
+
+    private string? mensagemErro;
+
+    private void AplicarMascaraPreco(ChangeEventArgs evento)
+    {
+        var valorDigitado =
+            evento.Value?.ToString() ?? string.Empty;
+
+        var somenteNumeros =
+            Regex.Replace(valorDigitado, @"\D", string.Empty);
+
+        if (string.IsNullOrWhiteSpace(somenteNumeros))
+        {
+            formulario.Preco = string.Empty;
+            return;
+        }
+
+        if (decimal.TryParse(
+                somenteNumeros,
+                NumberStyles.None,
+                CultureInfo.InvariantCulture,
+                out var valorEmCentavos))
+        {
+            var valorFormatado =
+                valorEmCentavos / 100m;
+
+            formulario.Preco =
+                valorFormatado.ToString(
+                    "N2",
+                    CulturaBrasileira
+                );
+
+            return;
+        }
+
+        formulario.Preco = somenteNumeros;
+    }
+
+    private void AplicarMascaraQuantidade(ChangeEventArgs evento)
+    {
+        var valorDigitado =
+            evento.Value?.ToString() ?? string.Empty;
+
+        var somenteNumeros =
+            Regex.Replace(valorDigitado, @"\D", string.Empty);
+
+        if (string.IsNullOrWhiteSpace(somenteNumeros))
+        {
+            formulario.Quantidade = string.Empty;
+            return;
+        }
+
+        somenteNumeros =
+            somenteNumeros.TrimStart('0');
+
+        if (string.IsNullOrWhiteSpace(somenteNumeros))
+        {
+            formulario.Quantidade = "0";
+            return;
+        }
+
+        if (decimal.TryParse(
+                somenteNumeros,
+                NumberStyles.None,
+                CultureInfo.InvariantCulture,
+                out var quantidade))
+        {
+            formulario.Quantidade =
+                quantidade.ToString(
+                    "N0",
+                    CulturaBrasileira
+                );
+
+            return;
+        }
+
+        formulario.Quantidade = somenteNumeros;
+    }
+
+    private bool TentarConverterPreco(
+        out decimal preco)
+    {
+        if (!decimal.TryParse(
+                formulario.Preco,
+                NumberStyles.Number,
+                CulturaBrasileira,
+                out preco))
+        {
+            mensagemErro =
+                "Informe um preço unitário válido.";
+
+            return false;
+        }
+
+        if (preco <= 0)
+        {
+            mensagemErro =
+                "O preço unitário deve ser maior que zero.";
+
+            return false;
+        }
+
+        return true;
+    }
+
+    private bool TentarConverterQuantidade(
+        out int quantidade)
+    {
+        if (!int.TryParse(
+                formulario.Quantidade,
+                NumberStyles.Integer |
+                NumberStyles.AllowThousands,
+                CulturaBrasileira,
+                out quantidade))
+        {
+            mensagemErro =
+                "A quantidade informada é inválida ou muito alta.";
+
+            return false;
+        }
+
+        if (quantidade < 0)
+        {
+            mensagemErro =
+                "A quantidade não pode ser negativa.";
+
+            return false;
+        }
+
+        return true;
+    }
+
+    private async Task SalvarProduto()
+    {
+        if (salvando)
+        {
+            return;
+        }
+
+        try
+        {
+            salvando = true;
+            mensagemErro = null;
+
+            if (!TentarConverterPreco(
+                    out var preco))
+            {
+                return;
+            }
+
+            if (!TentarConverterQuantidade(
+                    out var quantidade))
+            {
+                return;
+            }
+
+            if (!formulario.DataValidade.HasValue)
+            {
+                mensagemErro =
+                    "Informe a data de validade.";
+
+                return;
+            }
+
+            var nome =
+                formulario.Nome.Trim();
+
+            var codigoBarras =
+                formulario.CodigoBarras.Trim();
+
+            var codigoJaExiste =
+                await ProdutoRepository.CodigoBarrasExisteAsync(
+                    codigoBarras
+                );
+
+            if (codigoJaExiste)
+            {
+                mensagemErro =
+                    "Já existe um produto cadastrado com esse código de barras.";
+
+                return;
+            }
+
+            var produto = new Produto
+            {
+                Nome = nome,
+                CodigoBarras = codigoBarras,
+                PrecoUnitario = preco,
+                QuantidadeEstoque = quantidade,
+                DataValidade =
+                    formulario.DataValidade.Value.Date
+            };
+
+            await ProdutoRepository.AdicionarAsync(produto);
+
+            Navigation.NavigateTo("/produtos");
+        }
+        catch (Exception ex)
+        {
+            mensagemErro =
+                "Não foi possível cadastrar o produto. Verifique os dados e tente novamente.";
+
+            Console.Error.WriteLine(ex);
+        }
+        finally
+        {
+            salvando = false;
+        }
+    }
+
+    private sealed class ProdutoFormulario
+    {
+        [Required(
+            ErrorMessage =
+                "Informe o nome do produto."
+        )]
+        [StringLength(
+            100,
+            ErrorMessage =
+                "O nome pode ter no máximo 100 caracteres."
+        )]
+        public string Nome { get; set; } =
+            string.Empty;
+
+        [Required(
+            ErrorMessage =
+                "Informe o código de barras."
+        )]
+        [StringLength(
+            50,
+            ErrorMessage =
+                "O código de barras pode ter no máximo 50 caracteres."
+        )]
+        [RegularExpression(
+            @"^\d+$",
+            ErrorMessage =
+                "O código de barras deve conter somente números."
+        )]
+        public string CodigoBarras { get; set; } =
+            string.Empty;
+
+        [Required(
+            ErrorMessage =
+                "Informe o preço unitário."
+        )]
+        public string Preco { get; set; } =
+            string.Empty;
+
+        [Required(
+            ErrorMessage =
+                "Informe a quantidade em estoque."
+        )]
+        public string Quantidade { get; set; } =
+            string.Empty;
+
+        [Required(
+            ErrorMessage =
+                "Informe a data de validade."
+        )]
+        public DateTime? DataValidade { get; set; } =
+            DateTime.Today.AddYears(1);
+    }
+}

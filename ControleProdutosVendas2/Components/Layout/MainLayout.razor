@@ -1,0 +1,200 @@
+﻿@inherits LayoutComponentBase
+
+<div class="app-shell">
+
+    <header class="app-header">
+
+        <div class="header-container">
+
+            <a href="/"
+               class="brand"
+               aria-label="studios.ti - Página inicial">
+
+                <span class="brand-mark">
+                    st
+                </span>
+
+                <span class="brand-text">
+
+                    <strong>
+                        studios.ti
+                    </strong>
+
+                    <small>
+                        Produtos &amp; Vendas
+                    </small>
+
+                </span>
+
+            </a>
+
+            <div class="header-right">
+
+                <nav class="main-navigation"
+                     aria-label="Navegação principal">
+
+                    <NavLink href="/"
+                             Match="NavLinkMatch.All"
+                             class="navigation-link">
+
+                        <svg class="navigation-icon"
+                             viewBox="0 0 24 24"
+                             aria-hidden="true">
+
+                            <path d="M3 11.5 12 4l9 7.5"></path>
+                            <path d="M5.5 10.5V20h13v-9.5"></path>
+                            <path d="M9.5 20v-6h5v6"></path>
+
+                        </svg>
+
+                        <span>
+                            Início
+                        </span>
+
+                    </NavLink>
+
+                    <NavLink href="/produtos"
+                             Match="NavLinkMatch.All"
+                             class="navigation-link">
+
+                        <svg class="navigation-icon"
+                             viewBox="0 0 24 24"
+                             aria-hidden="true">
+
+                            <path d="M4 7.5 12 3l8 4.5-8 4.5-8-4.5Z"></path>
+                            <path d="M4 12l8 4.5 8-4.5"></path>
+                            <path d="M4 16.5 12 21l8-4.5"></path>
+
+                        </svg>
+
+                        <span>
+                            Produtos
+                        </span>
+
+                    </NavLink>
+
+                    <NavLink href="/produtos/sem-estoque"
+                             Match="NavLinkMatch.All"
+                             class="navigation-link">
+
+                        <svg class="navigation-icon"
+                             viewBox="0 0 24 24"
+                             aria-hidden="true">
+
+                            <path d="M12 3 2.8 19h18.4L12 3Z"></path>
+                            <path d="M12 9v4.5"></path>
+                            <path d="M12 17h.01"></path>
+
+                        </svg>
+
+                        <span>
+                            Em falta
+                        </span>
+
+                    </NavLink>
+
+                    <NavLink href="/vendas"
+                             class="navigation-link">
+
+                        <svg class="navigation-icon"
+                             viewBox="0 0 24 24"
+                             aria-hidden="true">
+
+                            <path d="M4 5h2l2.2 9.2h8.9L20 8H7"></path>
+                            <circle cx="10"
+                                    cy="18.5"
+                                    r="1.2">
+                            </circle>
+                            <circle cx="17"
+                                    cy="18.5"
+                                    r="1.2">
+                            </circle>
+
+                        </svg>
+
+                        <span>
+                            Venda
+                        </span>
+
+                    </NavLink>
+
+                </nav>
+
+                <button id="theme-toggle"
+                        type="button"
+                        class="theme-toggle"
+                        onclick="window.siteTheme.toggle()"
+                        aria-label="Alterar tema">
+
+                    <span class="theme-icon"
+                          data-theme-icon="moon">
+
+                        <svg viewBox="0 0 24 24"
+                             aria-hidden="true">
+
+                            <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.7 6.7 0 0 0 9.8 9.8Z"></path>
+
+                        </svg>
+
+                    </span>
+
+                    <span class="theme-icon"
+                          data-theme-icon="sun"
+                          hidden>
+
+                        <svg viewBox="0 0 24 24"
+                             aria-hidden="true">
+
+                            <circle cx="12"
+                                    cy="12"
+                                    r="4">
+                            </circle>
+
+                            <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"></path>
+
+                        </svg>
+
+                    </span>
+
+                    <span class="theme-text"
+                          data-theme-text>
+                        Tema
+                    </span>
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </header>
+
+    <main class="app-main">
+        @Body
+    </main>
+
+    <footer class="app-footer">
+
+        <div class="footer-container">
+
+            <div class="footer-brand">
+
+                <strong>
+                    studios.ti
+                </strong>
+
+                <span>
+                    Controle de Produtos e Vendas
+                </span>
+
+            </div>
+
+            <span class="footer-project">
+                Teste Técnico · Programador Trainee
+            </span>
+
+        </div>
+
+    </footer>
+
+</div>

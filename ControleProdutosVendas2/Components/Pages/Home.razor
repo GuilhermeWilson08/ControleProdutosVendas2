@@ -1,0 +1,263 @@
+﻿@page "/"
+
+@using ControleProdutosVendas2.Negocio.Entidades
+@using ControleProdutosVendas2.Negocio.Interfaces
+
+@inject IProdutoRepository ProdutoRepository
+
+<PageTitle>Início</PageTitle>
+
+<div class="home-container">
+
+    <section class="home-hero">
+
+        <div class="hero-grid">
+
+            <div class="hero-content">
+
+                <span class="hero-eyebrow">
+                    CONTROLE OPERACIONAL · studios.ti
+                </span>
+
+                <h1>
+                    Produtos e vendas sob controle.
+                </h1>
+
+                <p>
+                    Uma visão clara do estoque, cadastro simplificado
+                    e simulações de venda com atualização automática.
+                </p>
+
+                <div class="hero-actions">
+
+                    <a class="btn btn-primary btn-lg"
+                       href="/produtos">
+                        Gerenciar produtos
+                    </a>
+
+                    <a class="btn btn-outline-light btn-lg"
+                       href="/vendas">
+                        Nova simulação
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="hero-visual"
+                 aria-hidden="true">
+
+                <div class="visual-ring visual-ring-one"></div>
+
+                <div class="visual-ring visual-ring-two"></div>
+
+                <div class="visual-panel">
+
+                    <span class="visual-status"></span>
+
+                    <div>
+                        <small>
+                            SISTEMA
+                        </small>
+
+                        <strong>
+                            Operacional
+                        </strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    @if (carregando)
+    {
+        <div class="surface loading-card">
+            <div class="loading-inline">
+                Carregando informações do estoque...
+            </div>
+        </div>
+    }
+    else if (!string.IsNullOrWhiteSpace(mensagemErro))
+    {
+        <div class="alert alert-warning">
+            @mensagemErro
+        </div>
+    }
+    else
+    {
+        <section class="overview-section">
+
+            <div class="overview-heading">
+
+                <div>
+                    <span class="section-eyebrow">
+                        VISÃO GERAL
+                    </span>
+
+                    <h2>
+                        Resumo do estoque
+                    </h2>
+                </div>
+
+                <span class="overview-update">
+                    Dados atualizados do banco
+                </span>
+
+            </div>
+
+            <div class="stats-grid">
+
+                <article class="stat-card">
+
+                    <div class="stat-icon">
+                        01
+                    </div>
+
+                    <span class="stat-label">
+                        Produtos cadastrados
+                    </span>
+
+                    <strong class="stat-value">
+                        @TotalProdutos.ToString("N0")
+                    </strong>
+
+                    <span class="stat-description">
+                        Tipos de produtos registrados
+                    </span>
+
+                </article>
+
+                <article class="stat-card">
+
+                    <div class="stat-icon">
+                        02
+                    </div>
+
+                    <span class="stat-label">
+                        Unidades disponíveis
+                    </span>
+
+                    <strong class="stat-value">
+                        @TotalEstoque.ToString("N0")
+                    </strong>
+
+                    <span class="stat-description">
+                        Soma de todas as unidades no estoque
+                    </span>
+
+                </article>
+
+                <a class="@ClasseCardSemEstoque"
+                   href="/produtos/sem-estoque"
+                   aria-label="Consultar produtos sem estoque">
+
+                    <div class="stat-icon">
+                        03
+                    </div>
+
+                    <span class="stat-label">
+                        Produtos sem estoque
+                    </span>
+
+                    <strong class="stat-value">
+                        @ProdutosSemEstoque.ToString("N0")
+                    </strong>
+
+                    <span class="stat-description">
+                        Itens que precisam de reposição
+                    </span>
+
+                    <span class="stat-link">
+                        Ver detalhes
+                        <span aria-hidden="true">→</span>
+                    </span>
+
+                </a>
+
+            </div>
+
+        </section>
+
+        @if (ProdutosSemEstoque > 0)
+        {
+            <section class="attention-panel">
+
+                <div class="attention-indicator">
+                    !
+                </div>
+
+                <div class="attention-content">
+
+                    <span class="attention-label">
+                        Atenção necessária
+                    </span>
+
+                    <h2>
+                        Existem produtos aguardando reposição.
+                    </h2>
+
+                    <p>
+                        Consulte a lista de itens sem estoque
+                        e atualize as quantidades disponíveis.
+                    </p>
+
+                </div>
+
+                <a class="btn btn-outline-secondary"
+                   href="/produtos/sem-estoque">
+                    Consultar itens
+                </a>
+
+            </section>
+        }
+    }
+
+</div>
+
+@code {
+    private List<Produto> produtos = new();
+
+    private bool carregando = true;
+
+    private string? mensagemErro;
+
+    private int TotalProdutos =>
+        produtos.Count;
+
+    private int TotalEstoque =>
+        produtos.Sum(produto =>
+            produto.QuantidadeEstoque);
+
+    private int ProdutosSemEstoque =>
+        produtos.Count(produto =>
+            produto.QuantidadeEstoque == 0);
+
+    private string ClasseCardSemEstoque =>
+        ProdutosSemEstoque > 0
+            ? "stat-card stat-card-link stat-card-danger"
+            : "stat-card stat-card-link stat-card-success";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            produtos =
+                await ProdutoRepository.ListarAsync();
+        }
+        catch (Exception ex)
+        {
+            mensagemErro =
+                "Não foi possível carregar o resumo do estoque.";
+
+            Console.Error.WriteLine(ex);
+        }
+        finally
+        {
+            carregando = false;
+        }
+    }
+}

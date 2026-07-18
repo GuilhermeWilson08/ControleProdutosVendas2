@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="ControleProdutosVendas2.Dados/ControleProdutosVendas2.Dados.csproj" />
+  <Project Path="ControleProdutosVendas2.Negocio/ControleProdutosVendas2.Negocio.csproj" />
+  <Project Path="ControleProdutosVendas2/ControleProdutosVendas2.csproj" />
+</Solution>

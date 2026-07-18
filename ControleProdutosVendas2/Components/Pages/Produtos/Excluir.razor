@@ -1,0 +1,256 @@
+﻿@page "/produtos/excluir/{Id:int}"
+
+@using ControleProdutosVendas2.Negocio.Entidades
+@using ControleProdutosVendas2.Negocio.Interfaces
+
+@inject IProdutoRepository ProdutoRepository
+@inject NavigationManager Navigation
+
+<PageTitle>Excluir produto</PageTitle>
+
+<div class="page-container">
+
+    @if (carregando)
+    {
+        <div class="surface loading-card">
+
+            <div class="loading-inline">
+                Carregando produto...
+            </div>
+
+        </div>
+    }
+    else if (produtoNaoEncontrado)
+    {
+        <section class="surface empty-state">
+
+            <div class="empty-state-icon">
+                ?
+            </div>
+
+            <h2>
+                Produto não encontrado
+            </h2>
+
+            <p>
+                O produto pode já ter sido excluído.
+            </p>
+
+            <a class="btn btn-primary"
+               href="/produtos">
+                Voltar aos produtos
+            </a>
+
+        </section>
+    }
+    else
+    {
+        <header class="page-header">
+
+            <div class="page-heading">
+
+                <a class="btn-ghost"
+                   href="/produtos">
+                    ← Voltar
+                </a>
+
+                <span class="page-eyebrow mt-3">
+                    CONFIRMAÇÃO
+                </span>
+
+                <h1 class="page-title">
+                    Excluir produto
+                </h1>
+
+                <p class="page-subtitle">
+                    Confirme os dados antes de remover o produto.
+                </p>
+
+            </div>
+
+        </header>
+
+        @if (!string.IsNullOrWhiteSpace(mensagemErro))
+        {
+            <div class="alert alert-danger">
+                @mensagemErro
+            </div>
+        }
+
+        <section class="surface danger-card">
+
+            <div class="surface-header">
+
+                <div>
+                    <h2 class="surface-title">
+                        Esta operação não poderá ser desfeita
+                    </h2>
+
+                    <p class="surface-description">
+                        O produto será removido permanentemente.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="surface-body">
+
+                <div class="context-list">
+
+                    <div class="context-item">
+
+                        <span class="context-label">
+                            Produto
+                        </span>
+
+                        <strong class="context-value">
+                            @produto.Nome
+                        </strong>
+
+                    </div>
+
+                    <div class="context-item">
+
+                        <span class="context-label">
+                            Código de barras
+                        </span>
+
+                        <strong class="context-value">
+                            @produto.CodigoBarras
+                        </strong>
+
+                    </div>
+
+                    <div class="context-item">
+
+                        <span class="context-label">
+                            Preço unitário
+                        </span>
+
+                        <strong class="context-value">
+                            @produto.PrecoUnitario.ToString("C2")
+                        </strong>
+
+                    </div>
+
+                    <div class="context-item">
+
+                        <span class="context-label">
+                            Estoque atual
+                        </span>
+
+                        <strong class="context-value">
+                            @produto.QuantidadeEstoque.ToString("N0")
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <div class="form-footer">
+
+                    <button type="button"
+                            class="btn btn-danger"
+                            disabled="@excluindo"
+                            @onclick="ExcluirProduto">
+
+                        @(excluindo
+                            ? "Excluindo..."
+                            : "Confirmar exclusão")
+
+                    </button>
+
+                    <a class="btn btn-outline-secondary"
+                       href="/produtos">
+                        Cancelar
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+    }
+
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Produto produto = new();
+
+    private bool carregando = true;
+
+    private bool excluindo;
+
+    private bool produtoNaoEncontrado;
+
+    private string? mensagemErro;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var produtoEncontrado =
+                await ProdutoRepository.ObterPorIdAsync(Id);
+
+            if (produtoEncontrado is null)
+            {
+                produtoNaoEncontrado = true;
+                return;
+            }
+
+            produto = produtoEncontrado;
+        }
+        catch (Exception ex)
+        {
+            mensagemErro =
+                "Não foi possível carregar os dados do produto.";
+
+            Console.Error.WriteLine(ex);
+        }
+        finally
+        {
+            carregando = false;
+        }
+    }
+
+    private async Task ExcluirProduto()
+    {
+        if (excluindo)
+        {
+            return;
+        }
+
+        try
+        {
+            excluindo = true;
+            mensagemErro = null;
+
+            var produtoExcluido =
+                await ProdutoRepository.ExcluirAsync(Id);
+
+            if (!produtoExcluido)
+            {
+                mensagemErro =
+                    "O produto não foi encontrado ou já foi excluído.";
+
+                return;
+            }
+
+            Navigation.NavigateTo("/produtos");
+        }
+        catch (Exception ex)
+        {
+            mensagemErro =
+                "Não foi possível excluir o produto.";
+
+            Console.Error.WriteLine(ex);
+        }
+        finally
+        {
+            excluindo = false;
+        }
+    }
+}

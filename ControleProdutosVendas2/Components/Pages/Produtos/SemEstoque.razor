@@ -1,0 +1,214 @@
+﻿@page "/produtos/sem-estoque"
+
+@using ControleProdutosVendas2.Negocio.Entidades
+@using ControleProdutosVendas2.Negocio.Interfaces
+
+@inject IProdutoRepository ProdutoRepository
+
+<PageTitle>Produtos em falta</PageTitle>
+
+<div class="page-container">
+
+    <header class="page-header">
+
+        <div class="page-heading">
+
+            <a class="btn-ghost"
+               href="/produtos">
+                ← Voltar
+            </a>
+
+            <span class="page-eyebrow mt-3">
+                REPOSIÇÃO
+            </span>
+
+            <h1 class="page-title">
+                Produtos em falta
+            </h1>
+
+            <p class="page-subtitle">
+                Itens que precisam ter o estoque atualizado.
+            </p>
+
+        </div>
+
+    </header>
+
+    @if (carregando)
+    {
+        <div class="surface loading-card">
+
+            <div class="loading-inline">
+                Carregando produtos...
+            </div>
+
+        </div>
+    }
+    else if (!string.IsNullOrWhiteSpace(mensagemErro))
+    {
+        <div class="alert alert-danger">
+            @mensagemErro
+        </div>
+    }
+    else if (produtosSemEstoque.Count == 0)
+    {
+        <section class="surface empty-state">
+
+            <div class="empty-state-icon">
+                ✓
+            </div>
+
+            <h2>
+                Estoque em situação regular
+            </h2>
+
+            <p>
+                Nenhum produto está sem estoque neste momento.
+            </p>
+
+        </section>
+    }
+    else
+    {
+        <section class="surface table-shell">
+
+            <div class="surface-header">
+
+                <div>
+
+                    <h2 class="surface-title">
+                        Reposição necessária
+                    </h2>
+
+                    <p class="surface-description">
+                        @produtosSemEstoque.Count.ToString("N0")
+                        produto(s) aguardando atualização.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>Produto</th>
+                            <th>Código</th>
+                            <th>Preço</th>
+                            <th>Estoque</th>
+                            <th class="text-end">Ação</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var produto in produtosSemEstoque)
+                        {
+                            <tr>
+
+                                <td>
+                                    <span class="product-name">
+                                        @produto.Nome
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="product-code">
+                                        @produto.CodigoBarras
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @produto.PrecoUnitario.ToString("C2")
+                                </td>
+
+                                <td>
+                                    <span class="status-pill status-danger">
+                                        Sem estoque
+                                    </span>
+                                </td>
+
+                                <td>
+
+                                    <div class="d-flex justify-content-end">
+
+                                        <a class="btn btn-sm btn-warning d-inline-flex align-items-center gap-2 fw-semibold"
+                                           href="@($"/produtos/editar/{produto.Id}")">
+
+                                            <svg width="16"
+                                                 height="16"
+                                                 viewBox="0 0 24 24"
+                                                 fill="none"
+                                                 stroke="currentColor"
+                                                 stroke-width="2"
+                                                 stroke-linecap="round"
+                                                 stroke-linejoin="round"
+                                                 aria-hidden="true">
+
+                                                <path d="M12 3v12"></path>
+
+                                                <path d="m7 10 5 5 5-5"></path>
+
+                                                <path d="M5 21h14"></path>
+
+                                            </svg>
+
+                                            Repor estoque
+
+                                        </a>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+    }
+
+</div>
+
+@code {
+    private List<Produto> produtosSemEstoque = new();
+
+    private bool carregando = true;
+
+    private string? mensagemErro;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var todosOsProdutos =
+                await ProdutoRepository.ListarAsync();
+
+            produtosSemEstoque = todosOsProdutos
+                .Where(produto =>
+                    produto.QuantidadeEstoque == 0)
+                .OrderBy(produto =>
+                    produto.Nome)
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            mensagemErro =
+                "Não foi possível carregar os produtos sem estoque.";
+
+            Console.Error.WriteLine(ex);
+        }
+        finally
+        {
+            carregando = false;
+        }
+    }
+}
