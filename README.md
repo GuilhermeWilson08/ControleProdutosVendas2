@@ -2,7 +2,7 @@
 
 Sistema web desenvolvido em **Blazor Web App**, utilizando **C#**, **.NET 8**, **Entity Framework Core** e **SQL Server**.
 
-O projeto foi criado para o teste técnico da vaga de **Programador Trainee da studios.ti** e tem como objetivo oferecer uma solução simples, organizada e funcional para o controle de produtos, estoque e simulação de vendas.
+O projeto foi criado para o teste técnico da vaga de **Programador Trainee da studios.ti**. O objetivo foi desenvolver uma aplicação organizada, funcional e simples de utilizar para gerenciamento de produtos, controle de estoque e simulação de vendas.
 
 ---
 
@@ -10,18 +10,20 @@ O projeto foi criado para o teste técnico da vaga de **Programador Trainee da s
 
 **Projeto concluído e funcional.**
 
-As funcionalidades solicitadas no teste técnico foram implementadas:
+As principais funcionalidades solicitadas no teste técnico foram implementadas:
 
 - CRUD completo de produtos
 - Integração com SQL Server
-- Persistência utilizando Entity Framework Core
-- Simulação de venda
+- Persistência com Entity Framework Core
+- Simulação de vendas
 - Cálculo automático do valor total
 - Atualização automática do estoque
-- Script SQL com comandos básicos de manipulação
-- Organização do sistema em camadas
+- Script SQL
+- Separação da aplicação em camadas
+- Validações de dados
+- Interface responsiva
 
-Além dos requisitos obrigatórios, também foram adicionadas melhorias de interface, validação e experiência de uso.
+Além dos requisitos obrigatórios, também foram adicionadas melhorias de experiência e apresentação.
 
 ---
 
@@ -160,7 +162,7 @@ Os dados são carregados diretamente do banco de dados.
 
 ## Interface
 
-A aplicação possui uma interface responsiva e organizada.
+A aplicação possui uma interface responsiva, moderna e organizada.
 
 Entre os recursos visuais estão:
 
@@ -168,7 +170,7 @@ Entre os recursos visuais estão:
 - Tema escuro
 - Preferência de tema salva no navegador
 - Tela de carregamento ao iniciar o sistema
-- Navegação principal
+- Navegação principal estilizada
 - Layout adaptável
 - Tabelas responsivas
 - Mensagens de validação em português
@@ -235,7 +237,7 @@ Projeto:
 ControleProdutosVendas2
 ```
 
-Responsável pela interface e interação com o usuário.
+Responsável pela interface e pela interação com o usuário.
 
 Contém:
 
@@ -310,7 +312,7 @@ A implementação responsável pelo acesso ao banco é:
 ProdutoRepository
 ```
 
-Essa separação evita que as páginas da aplicação acessem diretamente o banco de dados e melhora a organização do código.
+Essa separação evita que as páginas acessem diretamente o banco de dados e melhora a organização e a manutenção do código.
 
 ---
 
@@ -322,7 +324,7 @@ Para executar o projeto, é necessário possuir:
 - SDK do .NET 8
 - Carga de trabalho ASP.NET e desenvolvimento Web
 - SQL Server ou SQL Server Express LocalDB
-- Git, caso seja necessário clonar o repositório
+- Git
 
 ---
 
@@ -331,7 +333,7 @@ Para executar o projeto, é necessário possuir:
 Execute:
 
 ```bash
-git clone URL_DO_REPOSITORIO
+git clone https://github.com/GuilhermeWilson08/ControleProdutosVendas2.git
 ```
 
 Depois entre na pasta:
@@ -343,7 +345,7 @@ cd ControleProdutosVendas2
 Abra o arquivo:
 
 ```text
-ControleProdutosVendas2.sln
+ControleProdutosVendas2.slnx
 ```
 
 ---
@@ -424,7 +426,7 @@ Também é possível executar:
 dotnet ef database update --project ControleProdutosVendas2.Dados --startup-project ControleProdutosVendas2
 ```
 
-Para esse comando, a ferramenta do Entity Framework deve estar instalada:
+Caso a ferramenta do Entity Framework ainda não esteja instalada:
 
 ```bash
 dotnet tool install --global dotnet-ef
@@ -462,7 +464,7 @@ UPDATE
 DELETE
 ```
 
-> Utilize as migrations ou o script SQL para criar a estrutura do banco. Não é necessário executar os dois métodos sobre o mesmo banco já criado.
+> Utilize as migrations ou o script SQL para criar a estrutura do banco. Não é necessário executar os dois métodos no mesmo banco já criado.
 
 ---
 
@@ -538,61 +540,61 @@ A operação de venda funciona da seguinte maneira:
 
 ---
 
-## Testes manuais
+## Testes manuais realizados
 
 ### Cadastro
 
-- Cadastrar um produto válido
-- Tentar cadastrar sem nome
-- Tentar cadastrar sem código
-- Tentar cadastrar código duplicado
-- Tentar cadastrar preço zero
-- Tentar cadastrar quantidade inválida
-- Cadastrar produto com estoque zero
+- Cadastro de produto válido
+- Validação de nome obrigatório
+- Validação de código obrigatório
+- Validação de código duplicado
+- Validação de preço
+- Validação de quantidade
+- Cadastro de produto sem estoque
 
 ### Pesquisa
 
-- Pesquisar pelo nome
-- Pesquisar pelo código
-- Pesquisar um produto inexistente
-- Limpar a pesquisa
+- Pesquisa por nome
+- Pesquisa por código de barras
+- Pesquisa de produto inexistente
+- Limpeza da pesquisa
 
 ### Edição
 
-- Alterar o nome
-- Alterar o código
-- Alterar o preço
-- Alterar a quantidade
-- Alterar a validade
-- Tentar utilizar código duplicado
-- Repor um produto sem estoque
+- Alteração do nome
+- Alteração do código
+- Alteração do preço
+- Alteração da quantidade
+- Alteração da validade
+- Validação de código duplicado
+- Reposição de produto sem estoque
 
 ### Exclusão
 
-- Abrir a confirmação
-- Cancelar a exclusão
-- Confirmar a exclusão
-- Verificar se o registro foi removido
+- Abertura da confirmação
+- Cancelamento da exclusão
+- Confirmação da exclusão
+- Remoção do registro da tabela
 
 ### Venda
 
-- Realizar uma venda válida
-- Conferir o cálculo total
-- Verificar a redução do estoque
-- Tentar vender quantidade zero
-- Tentar vender acima do estoque
-- Vender todo o estoque
-- Conferir o produto na página Em falta
+- Venda com quantidade válida
+- Cálculo do valor total
+- Redução do estoque
+- Bloqueio de quantidade zero
+- Bloqueio de venda acima do estoque
+- Venda de todo o estoque
+- Exibição do produto na página Em falta
 
 ### Interface
 
-- Testar tema claro
-- Testar tema escuro
-- Atualizar a página
-- Conferir se o tema permanece salvo
-- Verificar a tela de carregamento
-- Testar o menu
-- Testar o sistema em uma janela menor
+- Tema claro
+- Tema escuro
+- Persistência do tema
+- Tela de carregamento
+- Navegação pelo menu
+- Responsividade
+- Máscaras de preço e quantidade
 
 ---
 
@@ -612,6 +614,16 @@ Possíveis melhorias para versões futuras:
 - Dashboard com gráficos
 - Exportação de relatórios
 - Registro de data e horário das vendas
+
+---
+
+## Repositório
+
+O código-fonte completo está disponível em:
+
+```text
+https://github.com/GuilhermeWilson08/ControleProdutosVendas2
+```
 
 ---
 
