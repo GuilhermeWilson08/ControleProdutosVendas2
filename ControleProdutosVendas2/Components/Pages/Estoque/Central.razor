@@ -1,0 +1,841 @@
+﻿@page "/estoque"
+
+@using ControleProdutosVendas2.Negocio.Entidades
+@using ControleProdutosVendas2.Negocio.Interfaces
+
+@inject IProdutoRepository ProdutoRepository
+
+<PageTitle>Central de estoque</PageTitle>
+
+<div class="page-container">
+
+    <header class="central-header">
+
+        <div>
+
+            <span class="page-eyebrow">
+                MONITORAMENTO
+            </span>
+
+            <h1 class="page-title">
+                Central de estoque e validade
+            </h1>
+
+            <p class="page-subtitle">
+                Identifique produtos que precisam de reposição,
+                atenção ou retirada do estoque.
+            </p>
+
+        </div>
+
+        <a class="btn btn-primary"
+               href="/produtos/novo">
+
+            Novo produto
+
+        </a>
+
+    </header>
+
+    @if (carregando)
+    {
+        <section class="surface central-loading">
+
+            <div class="loading-indicator"></div>
+
+            <span>
+                Analisando o estoque...
+            </span>
+
+        </section>
+    }
+    else if (!string.IsNullOrWhiteSpace(mensagemErro))
+    {
+        <div class="alert alert-danger">
+            @mensagemErro
+        </div>
+    }
+    else
+    {
+        <section class="overview-grid">
+
+            <button type="button"
+                    class="@ClasseCartao(FiltroEstoque.SemEstoque, "overview-card card-danger")"
+                    @onclick="() => SelecionarFiltro(FiltroEstoque.SemEstoque)">
+
+                <span class="overview-icon icon-danger">
+
+                    <svg viewBox="0 0 24 24"
+                         aria-hidden="true">
+
+                        <path d="M12 3 2.8 19h18.4L12 3Z"></path>
+                        <path d="M12 9v4.5"></path>
+                        <path d="M12 17h.01"></path>
+
+                    </svg>
+
+                </span>
+
+                <span class="overview-content">
+
+                    <span class="overview-label">
+                        Sem estoque
+                    </span>
+
+                    <strong class="overview-value">
+                        @TotalSemEstoque.ToString("N0")
+                    </strong>
+
+                    <span class="overview-description">
+                        Produtos que precisam de reposição
+                    </span>
+
+                </span>
+
+            </button>
+
+            <button type="button"
+                    class="@ClasseCartao(FiltroEstoque.EstoqueBaixo, "overview-card card-warning")"
+                    @onclick="() => SelecionarFiltro(FiltroEstoque.EstoqueBaixo)">
+
+                <span class="overview-icon icon-warning">
+
+                    <svg viewBox="0 0 24 24"
+                         aria-hidden="true">
+
+                        <path d="M4 5h16v14H4z"></path>
+                        <path d="M8 9h8"></path>
+                        <path d="M8 13h5"></path>
+
+                    </svg>
+
+                </span>
+
+                <span class="overview-content">
+
+                    <span class="overview-label">
+                        Estoque baixo
+                    </span>
+
+                    <strong class="overview-value">
+                        @TotalEstoqueBaixo.ToString("N0")
+                    </strong>
+
+                    <span class="overview-description">
+                        Produtos com até 5 unidades
+                    </span>
+
+                </span>
+
+            </button>
+
+            <button type="button"
+                    class="@ClasseCartao(FiltroEstoque.ValidadeProxima, "overview-card card-attention")"
+                    @onclick="() => SelecionarFiltro(FiltroEstoque.ValidadeProxima)">
+
+                <span class="overview-icon icon-attention">
+
+                    <svg viewBox="0 0 24 24"
+                         aria-hidden="true">
+
+                        <circle cx="12"
+                                cy="12"
+                                r="9">
+                        </circle>
+
+                        <path d="M12 7v5l3 2"></path>
+
+                    </svg>
+
+                </span>
+
+                <span class="overview-content">
+
+                    <span class="overview-label">
+                        Validade próxima
+                    </span>
+
+                    <strong class="overview-value">
+                        @TotalValidadeProxima.ToString("N0")
+                    </strong>
+
+                    <span class="overview-description">
+                        Vencimento nos próximos 30 dias
+                    </span>
+
+                </span>
+
+            </button>
+
+            <button type="button"
+                    class="@ClasseCartao(FiltroEstoque.Vencidos, "overview-card card-critical")"
+                    @onclick="() => SelecionarFiltro(FiltroEstoque.Vencidos)">
+
+                <span class="overview-icon icon-critical">
+
+                    <svg viewBox="0 0 24 24"
+                         aria-hidden="true">
+
+                        <circle cx="12"
+                                cy="12"
+                                r="9">
+                        </circle>
+
+                        <path d="M9 9l6 6"></path>
+                        <path d="M15 9l-6 6"></path>
+
+                    </svg>
+
+                </span>
+
+                <span class="overview-content">
+
+                    <span class="overview-label">
+                        Produtos vencidos
+                    </span>
+
+                    <strong class="overview-value">
+                        @TotalVencidos.ToString("N0")
+                    </strong>
+
+                    <span class="overview-description">
+                        Produtos que exigem ação imediata
+                    </span>
+
+                </span>
+
+            </button>
+
+        </section>
+
+        <section class="surface monitoring-panel">
+
+            <div class="monitoring-header">
+
+                <div>
+
+                    <span class="section-eyebrow">
+                        ANÁLISE OPERACIONAL
+                    </span>
+
+                    <h2 class="monitoring-title">
+                        @TituloFiltro
+                    </h2>
+
+                    <p class="monitoring-description">
+                        @DescricaoFiltro
+                    </p>
+
+                </div>
+
+                <span class="result-count">
+
+                    @ProdutosFiltrados.Count().ToString("N0")
+                    produto(s)
+
+                </span>
+
+            </div>
+
+            <div class="monitoring-toolbar">
+
+                <div class="filter-tabs">
+
+                    <button type="button"
+                            class="@ClasseFiltro(FiltroEstoque.Todos)"
+                            @onclick="() => SelecionarFiltro(FiltroEstoque.Todos)">
+
+                        Todos
+
+                    </button>
+
+                    <button type="button"
+                            class="@ClasseFiltro(FiltroEstoque.SemEstoque)"
+                            @onclick="() => SelecionarFiltro(FiltroEstoque.SemEstoque)">
+
+                        Sem estoque
+
+                    </button>
+
+                    <button type="button"
+                            class="@ClasseFiltro(FiltroEstoque.EstoqueBaixo)"
+                            @onclick="() => SelecionarFiltro(FiltroEstoque.EstoqueBaixo)">
+
+                        Estoque baixo
+
+                    </button>
+
+                    <button type="button"
+                            class="@ClasseFiltro(FiltroEstoque.ValidadeProxima)"
+                            @onclick="() => SelecionarFiltro(FiltroEstoque.ValidadeProxima)">
+
+                        Validade próxima
+
+                    </button>
+
+                    <button type="button"
+                            class="@ClasseFiltro(FiltroEstoque.Vencidos)"
+                            @onclick="() => SelecionarFiltro(FiltroEstoque.Vencidos)">
+
+                        Vencidos
+
+                    </button>
+
+                    <button type="button"
+                            class="@ClasseFiltro(FiltroEstoque.Regulares)"
+                            @onclick="() => SelecionarFiltro(FiltroEstoque.Regulares)">
+
+                        Regulares
+
+                    </button>
+
+                </div>
+
+                <div class="central-search">
+
+                    <svg viewBox="0 0 24 24"
+                         aria-hidden="true">
+
+                        <circle cx="11"
+                                cy="11"
+                                r="7">
+                        </circle>
+
+                        <path d="m20 20-4-4"></path>
+
+                    </svg>
+
+                    <input type="text"
+                           placeholder="Buscar produto ou código..."
+                           @bind="termoBusca"
+                           @bind:event="oninput" />
+
+                </div>
+
+            </div>
+
+            @if (!ProdutosFiltrados.Any())
+            {
+                <div class="central-empty">
+
+                    <div class="empty-symbol">
+                        ✓
+                    </div>
+
+                    <h3>
+                        Nenhum produto encontrado
+                    </h3>
+
+                    <p>
+                        Não existem produtos nessa situação
+                        com a pesquisa informada.
+                    </p>
+
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="central-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>Prioridade</th>
+                                <th>Produto</th>
+                                <th>Código</th>
+                                <th>Estoque</th>
+                                <th>Validade</th>
+                                <th>Situação</th>
+                                <th class="text-end">Ação</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var produto in ProdutosFiltrados)
+                            {
+                                <tr>
+
+                                    <td>
+
+                                        <span class="@ClassePrioridade(produto)">
+                                            @TextoPrioridade(produto)
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+
+                                        <strong class="central-product-name">
+                                            @produto.Nome
+                                        </strong>
+
+                                        <span class="central-product-price">
+                                            @produto.PrecoUnitario.ToString("C2")
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+
+                                        <span class="central-code">
+                                            @produto.CodigoBarras
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+
+                                        <strong>
+                                            @produto.QuantidadeEstoque.ToString("N0")
+                                        </strong>
+
+                                        <span class="table-secondary-text">
+                                            unidade(s)
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+
+                                        <strong>
+                                            @produto.DataValidade.ToString("dd/MM/yyyy")
+                                        </strong>
+
+                                        <span class="table-secondary-text">
+                                            @TextoDiasValidade(produto)
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+
+                                        <span class="@ClasseSituacao(produto)">
+                                            @TextoSituacao(produto)
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+
+                                        <div class="central-actions">
+
+                                            <a class="@ClasseBotaoAcao(produto)"
+                                                   href="@($"/produtos/editar/{produto.Id}")">
+
+                                                @TextoBotaoAcao(produto)
+
+                                            </a>
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </section>
+
+        <section class="central-footer-actions">
+
+            <a class="btn btn-outline-secondary"
+                   href="/produtos">
+
+                Ver catálogo completo
+
+            </a>
+
+            <a class="btn btn-primary"
+                   href="/vendas">
+
+                Simular venda
+
+            </a>
+
+        </section>
+    }
+
+</div>
+
+@code {
+    private readonly DateTime hoje =
+        DateTime.Today;
+
+    private List<Produto> produtos = new();
+
+    private bool carregando = true;
+
+    private string? mensagemErro;
+
+    private string termoBusca = string.Empty;
+
+    private FiltroEstoque filtroSelecionado =
+        FiltroEstoque.Todos;
+
+    private int TotalSemEstoque =>
+        produtos.Count(produto =>
+            produto.QuantidadeEstoque == 0);
+
+    private int TotalEstoqueBaixo =>
+        produtos.Count(produto =>
+            produto.QuantidadeEstoque > 0
+            && produto.QuantidadeEstoque <= 5);
+
+    private int TotalValidadeProxima =>
+        produtos.Count(ValidadeProxima);
+
+    private int TotalVencidos =>
+        produtos.Count(ProdutoVencido);
+
+    private List<Produto> ProdutosFiltrados
+    {
+        get
+        {
+            IEnumerable<Produto> consulta =
+                produtos;
+
+            consulta = filtroSelecionado switch
+            {
+                FiltroEstoque.SemEstoque =>
+                    consulta.Where(produto =>
+                        produto.QuantidadeEstoque == 0),
+
+                FiltroEstoque.EstoqueBaixo =>
+                    consulta.Where(produto =>
+                        produto.QuantidadeEstoque > 0
+                        && produto.QuantidadeEstoque <= 5),
+
+                FiltroEstoque.ValidadeProxima =>
+                    consulta.Where(ValidadeProxima),
+
+                FiltroEstoque.Vencidos =>
+                    consulta.Where(ProdutoVencido),
+
+                FiltroEstoque.Regulares =>
+                    consulta.Where(ProdutoRegular),
+
+                _ => consulta
+            };
+
+            if (!string.IsNullOrWhiteSpace(termoBusca))
+            {
+                var termo =
+                    termoBusca.Trim();
+
+                consulta = consulta.Where(produto =>
+                    produto.Nome.Contains(
+                        termo,
+                        StringComparison.OrdinalIgnoreCase
+                    )
+                    ||
+                    produto.CodigoBarras.Contains(
+                        termo,
+                        StringComparison.OrdinalIgnoreCase
+                    )
+                );
+            }
+
+            return consulta
+                .OrderBy(NivelPrioridade)
+                .ThenBy(produto => produto.Nome)
+                .ToList();
+        }
+    }
+
+    private string TituloFiltro =>
+        filtroSelecionado switch
+        {
+            FiltroEstoque.SemEstoque =>
+                "Produtos sem estoque",
+
+            FiltroEstoque.EstoqueBaixo =>
+                "Produtos com estoque baixo",
+
+            FiltroEstoque.ValidadeProxima =>
+                "Produtos próximos do vencimento",
+
+            FiltroEstoque.Vencidos =>
+                "Produtos vencidos",
+
+            FiltroEstoque.Regulares =>
+                "Produtos em situação regular",
+
+            _ =>
+                "Visão geral dos produtos"
+        };
+
+    private string DescricaoFiltro =>
+        filtroSelecionado switch
+        {
+            FiltroEstoque.SemEstoque =>
+                "Itens que precisam de reposição para voltar a serem vendidos.",
+
+            FiltroEstoque.EstoqueBaixo =>
+                "Itens com cinco unidades ou menos disponíveis.",
+
+            FiltroEstoque.ValidadeProxima =>
+                "Itens com vencimento previsto para os próximos 30 dias.",
+
+            FiltroEstoque.Vencidos =>
+                "Itens com data de validade anterior à data atual.",
+
+            FiltroEstoque.Regulares =>
+                "Produtos com estoque e validade em situação adequada.",
+
+            _ =>
+                "Produtos classificados automaticamente por nível de prioridade."
+        };
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            produtos =
+                await ProdutoRepository.ListarAsync();
+        }
+        catch (Exception ex)
+        {
+            mensagemErro =
+                "Não foi possível carregar a central de estoque.";
+
+            Console.Error.WriteLine(ex);
+        }
+        finally
+        {
+            carregando = false;
+        }
+    }
+
+    private void SelecionarFiltro(
+        FiltroEstoque filtro)
+    {
+        filtroSelecionado = filtro;
+    }
+
+    private bool ProdutoVencido(
+        Produto produto)
+    {
+        return produto.DataValidade.Date < hoje;
+    }
+
+    private bool ValidadeProxima(
+        Produto produto)
+    {
+        var data =
+            produto.DataValidade.Date;
+
+        return data >= hoje
+            && data <= hoje.AddDays(30);
+    }
+
+    private bool ProdutoRegular(
+        Produto produto)
+    {
+        return produto.QuantidadeEstoque > 5
+            && produto.DataValidade.Date
+                > hoje.AddDays(30);
+    }
+
+    private int NivelPrioridade(
+        Produto produto)
+    {
+        if (ProdutoVencido(produto))
+        {
+            return 1;
+        }
+
+        if (produto.QuantidadeEstoque == 0)
+        {
+            return 2;
+        }
+
+        if (ValidadeProxima(produto))
+        {
+            return 3;
+        }
+
+        if (produto.QuantidadeEstoque <= 5)
+        {
+            return 4;
+        }
+
+        return 5;
+    }
+
+    private string TextoPrioridade(
+        Produto produto)
+    {
+        return NivelPrioridade(produto) switch
+        {
+            1 => "Crítica",
+            2 => "Alta",
+            3 => "Atenção",
+            4 => "Atenção",
+            _ => "Normal"
+        };
+    }
+
+    private string ClassePrioridade(
+        Produto produto)
+    {
+        return NivelPrioridade(produto) switch
+        {
+            1 => "priority-pill priority-critical",
+            2 => "priority-pill priority-high",
+            3 => "priority-pill priority-warning",
+            4 => "priority-pill priority-warning",
+            _ => "priority-pill priority-normal"
+        };
+    }
+
+    private string TextoSituacao(
+        Produto produto)
+    {
+        if (ProdutoVencido(produto))
+        {
+            return "Produto vencido";
+        }
+
+        if (produto.QuantidadeEstoque == 0)
+        {
+            return "Sem estoque";
+        }
+
+        if (ValidadeProxima(produto))
+        {
+            return "Validade próxima";
+        }
+
+        if (produto.QuantidadeEstoque <= 5)
+        {
+            return "Estoque baixo";
+        }
+
+        return "Regular";
+    }
+
+    private string ClasseSituacao(
+        Produto produto)
+    {
+        if (ProdutoVencido(produto))
+        {
+            return "status-pill central-status-critical";
+        }
+
+        if (produto.QuantidadeEstoque == 0)
+        {
+            return "status-pill status-danger";
+        }
+
+        if (ValidadeProxima(produto))
+        {
+            return "status-pill status-warning";
+        }
+
+        if (produto.QuantidadeEstoque <= 5)
+        {
+            return "status-pill status-warning";
+        }
+
+        return "status-pill status-ok";
+    }
+
+    private string TextoDiasValidade(
+        Produto produto)
+    {
+        var dias =
+            (produto.DataValidade.Date - hoje).Days;
+
+        if (dias < 0)
+        {
+            var quantidade =
+                Math.Abs(dias);
+
+            return quantidade == 1
+                ? "Vencido há 1 dia"
+                : $"Vencido há {quantidade:N0} dias";
+        }
+
+        if (dias == 0)
+        {
+            return "Vence hoje";
+        }
+
+        if (dias == 1)
+        {
+            return "Vence amanhã";
+        }
+
+        return $"Vence em {dias:N0} dias";
+    }
+
+    private string TextoBotaoAcao(
+        Produto produto)
+    {
+        if (produto.QuantidadeEstoque <= 5)
+        {
+            return "Repor estoque";
+        }
+
+        if (ProdutoVencido(produto)
+            || ValidadeProxima(produto))
+        {
+            return "Revisar produto";
+        }
+
+        return "Editar";
+    }
+
+    private string ClasseBotaoAcao(
+        Produto produto)
+    {
+        if (ProdutoVencido(produto))
+        {
+            return "central-action-button action-critical";
+        }
+
+        if (produto.QuantidadeEstoque <= 5)
+        {
+            return "central-action-button action-warning";
+        }
+
+        return "central-action-button action-default";
+    }
+
+    private string ClasseFiltro(
+        FiltroEstoque filtro)
+    {
+        return filtroSelecionado == filtro
+            ? "filter-button active"
+            : "filter-button";
+    }
+
+    private string ClasseCartao(
+        FiltroEstoque filtro,
+        string classeBase)
+    {
+        return filtroSelecionado == filtro
+            ? $"{classeBase} active"
+            : classeBase;
+    }
+
+    private enum FiltroEstoque
+    {
+        Todos,
+        SemEstoque,
+        EstoqueBaixo,
+        ValidadeProxima,
+        Vencidos,
+        Regulares
+    }
+}

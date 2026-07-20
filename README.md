@@ -2,46 +2,45 @@
 
 Sistema web desenvolvido para o teste técnico da vaga de **Programador Trainee da studios.ti**.
 
-A aplicação foi criada para facilitar o cadastro de produtos, o acompanhamento do estoque e a realização de simulações de venda. O projeto utiliza uma arquitetura dividida em camadas, banco de dados SQL Server e uma interface responsiva com temas claro e escuro.
+A aplicação foi construída com **Blazor Web App**, **C#**, **.NET 8**, **Entity Framework Core** e **SQL Server**. O sistema permite cadastrar produtos, acompanhar estoque e validade, realizar simulações de venda e identificar itens que precisam de atenção.
 
 ---
 
 ## Status do projeto
 
-**Projeto concluído e funcional.**
+**Projeto concluído, funcional e publicado no GitHub.**
 
-O sistema possui:
+O sistema atende aos requisitos principais do teste técnico:
 
 - CRUD completo de produtos
-- Integração com SQL Server
-- Persistência com Entity Framework Core
-- Simulação de vendas
+- Persistência de dados com Entity Framework Core
+- Banco de dados SQL Server
+- Simulação de venda
 - Atualização automática do estoque
-- Validações de dados
-- Script SQL
-- Separação em camadas
-- Interface responsiva
-- Tema claro e escuro
-- Documentação para instalação e execução
+- Script SQL com operações CRUD
+- Separação da solução em camadas
+- README com instruções de execução
+
+Também foram adicionados recursos extras para melhorar a experiência de uso e apresentar um sistema mais completo.
 
 ---
 
-## Funcionalidades
+## Principais funcionalidades
 
 ### Gerenciamento de produtos
 
-O sistema permite realizar as principais operações de gerenciamento de produtos:
+O sistema permite:
 
-- Cadastrar novos produtos
-- Visualizar produtos cadastrados
-- Pesquisar produtos por nome
-- Pesquisar produtos por código de barras
-- Editar informações de produtos
+- Cadastrar produtos
+- Visualizar os produtos cadastrados
+- Pesquisar por nome
+- Pesquisar por código de barras
+- Editar produtos
 - Excluir produtos com confirmação
 - Consultar produtos sem estoque
 - Repor o estoque de produtos em falta
 
-Cada produto possui:
+Cada produto possui os seguintes dados:
 
 - Nome
 - Código de barras
@@ -51,11 +50,9 @@ Cada produto possui:
 
 ---
 
-## Cadastro de produtos
+## Validações de produto
 
-Durante o cadastro, o sistema verifica se os dados informados são válidos.
-
-As principais validações são:
+Durante o cadastro e a edição, o sistema verifica:
 
 - Nome obrigatório
 - Código de barras obrigatório
@@ -64,15 +61,16 @@ As principais validações são:
 - Preço maior que zero
 - Quantidade igual ou maior que zero
 - Data de validade obrigatória
-- Limite de caracteres nos campos de texto
+- Limite de caracteres nos campos
 
-Os campos de preço e quantidade utilizam formatação brasileira.
+As mensagens de validação são apresentadas em português brasileiro.
 
-Exemplos:
+Exemplos de formatação:
 
 ```text
 Preço: R$ 2.000,00
 Quantidade: 2.000
+Data: 19/07/2026
 ```
 
 ---
@@ -84,34 +82,25 @@ A página de produtos apresenta uma tabela com:
 - Nome do produto
 - Código de barras
 - Preço unitário
-- Quantidade em estoque
+- Quantidade disponível
 - Data de validade
-- Botão para edição
-- Botão para exclusão
+- Situação do estoque
+- Ações de edição e exclusão
 
-A pesquisa é atualizada enquanto o usuário digita e permite localizar um produto pelo nome ou pelo código de barras.
+A pesquisa é atualizada enquanto o usuário digita.
 
-A página também apresenta a quantidade de resultados encontrados.
+É possível pesquisar utilizando:
 
----
+- Nome do produto
+- Código de barras
 
-## Controle de estoque
-
-O sistema identifica visualmente a situação de cada produto:
-
-- Produto com estoque disponível
-- Produto com estoque baixo
-- Produto sem estoque
-
-Os produtos cuja quantidade chegou a zero são exibidos na página **Em falta**.
-
-Nessa página, o usuário pode clicar em **Repor estoque** para acessar a edição do produto e informar uma nova quantidade.
+A página também mostra a quantidade de resultados encontrados.
 
 ---
 
 ## Simulação de venda
 
-A página de venda permite:
+A tela de venda permite:
 
 - Selecionar um produto cadastrado
 - Informar a quantidade desejada
@@ -121,16 +110,16 @@ A página de venda permite:
 - Finalizar a venda
 - Atualizar automaticamente o estoque
 
-O cálculo da venda utiliza a seguinte regra:
+O cálculo da venda utiliza a regra:
 
 ```text
-Valor total = Preço unitário x Quantidade
+Valor total = Preço unitário × Quantidade
 ```
 
-Depois que a venda é confirmada, o estoque é atualizado:
+Depois da confirmação:
 
 ```text
-Novo estoque = Estoque atual - Quantidade vendida
+Novo estoque = Estoque atual − Quantidade vendida
 ```
 
 O sistema impede:
@@ -141,55 +130,134 @@ O sistema impede:
 - Venda de produto inexistente
 - Venda de produto sem estoque
 
-Ao finalizar uma venda, o sistema informa:
+Ao finalizar uma venda, o sistema apresenta o resultado da operação e a quantidade restante.
 
-- Resultado da operação
-- Valor total da venda
-- Quantidade restante no estoque
+---
+
+## Central Inteligente de Estoque e Validade
+
+Como diferencial do projeto, foi desenvolvida uma central de monitoramento para transformar os dados cadastrados em informações úteis para o usuário.
+
+A central classifica automaticamente os produtos nas seguintes situações:
+
+### Sem estoque
+
+Produtos cuja quantidade disponível é igual a zero.
+
+### Estoque baixo
+
+Produtos com estoque entre 1 e 5 unidades.
+
+### Validade próxima
+
+Produtos com vencimento previsto para os próximos 30 dias.
+
+### Produtos vencidos
+
+Produtos cuja data de validade é anterior à data atual do sistema.
+
+### Produtos regulares
+
+Produtos com estoque adequado e validade superior a 30 dias.
+
+A central também possui:
+
+- Contadores por situação
+- Classificação de prioridade
+- Pesquisa por nome ou código
+- Filtros interativos
+- Ordenação dos casos mais urgentes
+- Botão para reposição de estoque
+- Botão para revisão de produtos
+- Indicadores visuais por nível de atenção
+
+As prioridades são apresentadas como:
+
+```text
+Crítica
+Alta
+Atenção
+Normal
+```
 
 ---
 
 ## Página inicial
 
-A página inicial apresenta uma visão geral do sistema.
+A página inicial apresenta uma visão geral do sistema com:
 
-Os indicadores exibidos são:
-
-- Quantidade de produtos cadastrados
-- Total de unidades disponíveis em estoque
+- Total de produtos cadastrados
+- Soma das unidades disponíveis
 - Quantidade de produtos sem estoque
-- Aviso de produtos que precisam de reposição
-
-Também existem acessos para:
-
-- Gerenciamento de produtos
-- Cadastro de produtos
-- Produtos em falta
-- Simulação de venda
+- Atalhos para gerenciamento de produtos
+- Atalho para simulação de venda
+- Status operacional do sistema
 
 Os dados apresentados são carregados diretamente do banco de dados.
 
 ---
 
+## Tela inicial de carregamento
+
+Ao iniciar a aplicação, o usuário visualiza uma tela de carregamento personalizada da **studios.ti**.
+
+A tela apresenta:
+
+- Identidade visual da empresa
+- Progresso do carregamento
+- Inicialização dos recursos
+- Preparação dos produtos
+- Análise de estoque e validade
+- Confirmação de que o sistema está pronto
+
+Após o carregamento, o usuário é direcionado para a tela de identificação.
+
+---
+
+## Identificação do usuário
+
+Depois da tela de carregamento, o sistema solicita:
+
+- Nome do usuário
+- Data de referência da sessão
+
+Essas informações ficam armazenadas somente no navegador utilizando `localStorage`.
+
+Depois da identificação, o cabeçalho apresenta:
+
+```text
+Bem-vindo, Nome
+Data informada
+```
+
+O usuário pode clicar nessa área para atualizar o nome e a data.
+
+Nenhuma dessas informações é enviada para serviços externos.
+
+---
+
 ## Interface
 
-A aplicação possui uma interface organizada, responsiva e fácil de utilizar.
+A aplicação possui uma interface responsiva, moderna e organizada.
 
 Entre os recursos visuais estão:
 
 - Tema claro
 - Tema escuro
 - Preferência de tema salva no navegador
-- Tela de carregamento ao iniciar o sistema
+- Tela de carregamento personalizada
+- Tela de identificação do usuário
 - Menu de navegação com ícones
+- Central de estoque e validade
 - Layout adaptável
 - Tabelas responsivas
 - Formulários estilizados
 - Indicadores visuais de estoque
 - Mensagens de validação em português
-- Formatação brasileira de preços e quantidades
+- Formatação monetária brasileira
+- Máscaras de preço e quantidade
 - Confirmação antes da exclusão
-- Identidade visual aplicada ao sistema
+- Identidade visual da studios.ti
 
 ---
 
@@ -222,8 +290,15 @@ ControleProdutosVendas2
 │   ├── Components
 │   │   ├── Layout
 │   │   └── Pages
+│   │       ├── Estoque
+│   │       ├── Produtos
+│   │       └── Vendas
 │   ├── Scripts
 │   ├── wwwroot
+│   │   ├── js
+│   │   ├── app.css
+│   │   ├── profile.css
+│   │   └── splash.css
 │   ├── appsettings.json
 │   └── Program.cs
 │
@@ -241,7 +316,7 @@ ControleProdutosVendas2
 
 ---
 
-## Projeto de apresentação
+## Camada de apresentação
 
 Projeto:
 
@@ -258,18 +333,22 @@ Contém:
 - Layout principal
 - Menu de navegação
 - Página inicial
-- Página de produtos
-- Página de produtos em falta
-- Página de simulação de venda
+- Cadastro de produtos
+- Listagem de produtos
+- Edição de produtos
+- Exclusão de produtos
+- Simulação de venda
+- Central de estoque e validade
 - Tema claro e escuro
 - Tela de carregamento
+- Identificação do usuário
 - Arquivos CSS
 - Arquivos JavaScript
 - Configuração da aplicação
 
 ---
 
-## Projeto de negócio
+## Camada de negócio
 
 Projeto:
 
@@ -289,11 +368,11 @@ Contém:
 - Cálculo do valor total
 - Regras da operação de venda
 
-A lógica da venda foi separada da interface para melhorar a organização e facilitar futuras alterações.
+A regra de venda foi separada da interface para deixar o código mais organizado e facilitar futuras alterações.
 
 ---
 
-## Projeto de dados
+## Camada de dados
 
 Projeto:
 
@@ -309,7 +388,7 @@ Contém:
 - Configuração do Entity Framework Core
 - Repositório de produtos
 - Migrations
-- Consultas ao banco de dados
+- Consultas ao banco
 - Cadastro de produtos
 - Atualização de produtos
 - Exclusão de produtos
@@ -318,7 +397,7 @@ Contém:
 
 ## Padrão Repository
 
-O acesso aos produtos foi organizado por meio da interface:
+O acesso aos produtos é definido pela interface:
 
 ```text
 IProdutoRepository
@@ -330,7 +409,17 @@ A implementação responsável pela comunicação com o banco é:
 ProdutoRepository
 ```
 
-Essa separação evita que as páginas Blazor acessem diretamente o banco de dados e mantém o código mais organizado.
+Essa organização evita que as páginas Blazor acessem diretamente o banco de dados.
+
+Fluxo simplificado:
+
+```text
+Página Blazor
+→ IProdutoRepository
+→ ProdutoRepository
+→ AppDbContext
+→ SQL Server
+```
 
 ---
 
@@ -348,13 +437,13 @@ Para executar o projeto, é necessário possuir:
 
 ## Clonar o repositório
 
-Execute o comando:
+Execute:
 
 ```bash
 git clone https://github.com/GuilhermeWilson08/ControleProdutosVendas2.git
 ```
 
-Depois entre na pasta do projeto:
+Depois entre na pasta:
 
 ```bash
 cd ControleProdutosVendas2
@@ -372,7 +461,7 @@ ControleProdutosVendas2.slnx
 
 Ao abrir a solução no Visual Studio, os pacotes normalmente são restaurados automaticamente.
 
-Também é possível executar pelo terminal:
+Também é possível executar:
 
 ```bash
 dotnet restore
@@ -382,13 +471,13 @@ dotnet restore
 
 ## Configuração do banco de dados
 
-A string de conexão está localizada no arquivo:
+A string de conexão está localizada em:
 
 ```text
 ControleProdutosVendas2/appsettings.json
 ```
 
-Configuração utilizada no projeto:
+Configuração utilizada:
 
 ```json
 {
@@ -438,7 +527,7 @@ Done.
 
 ## Criar o banco pelo terminal
 
-Também é possível utilizar o terminal:
+Também é possível executar:
 
 ```bash
 dotnet ef database update --project ControleProdutosVendas2.Dados --startup-project ControleProdutosVendas2
@@ -454,7 +543,7 @@ dotnet tool install --global dotnet-ef
 
 ## Script SQL
 
-O projeto contém um script SQL localizado em:
+O projeto contém o arquivo:
 
 ```text
 ControleProdutosVendas2/Scripts/script.sql
@@ -464,7 +553,7 @@ O script possui:
 
 - Criação do banco de dados
 - Criação da tabela Produtos
-- Inserção de registros de exemplo
+- Inserção de pelo menos três registros
 - Consulta de produtos
 - Cadastro de produto
 - Atualização de preço
@@ -474,7 +563,7 @@ O script possui:
 - Restrições de preço
 - Restrições de estoque
 
-Os principais comandos solicitados no teste estão presentes:
+Os comandos exigidos no teste estão presentes:
 
 ```sql
 SELECT
@@ -483,7 +572,7 @@ UPDATE
 DELETE
 ```
 
-> Utilize as migrations ou o script SQL para criar a estrutura do banco. Não é necessário executar os dois métodos no mesmo banco.
+> Utilize as migrations ou o script SQL para criar a estrutura do banco. Não é necessário executar os dois métodos no mesmo banco já criado.
 
 ---
 
@@ -514,7 +603,8 @@ A porta pode ser diferente dependendo da configuração do computador.
 /produtos/novo            Cadastro de produto
 /produtos/editar/{id}     Edição de produto
 /produtos/excluir/{id}    Exclusão de produto
-/produtos/sem-estoque     Produtos em falta
+/produtos/sem-estoque     Produtos sem estoque
+/estoque                  Central de estoque e validade
 /vendas                   Simulação de venda
 ```
 
@@ -566,32 +656,32 @@ A operação de venda funciona da seguinte maneira:
 - Cadastrar um produto válido
 - Tentar cadastrar sem nome
 - Tentar cadastrar sem código de barras
-- Tentar cadastrar letras no código de barras
-- Tentar cadastrar um código duplicado
+- Tentar cadastrar letras no código
+- Tentar cadastrar código duplicado
 - Tentar cadastrar preço igual a zero
-- Tentar cadastrar quantidade inválida
+- Tentar cadastrar quantidade negativa
 - Cadastrar produto com estoque zero
 
 ### Pesquisa
 
 - Pesquisar pelo nome
 - Pesquisar pelo código de barras
-- Pesquisar um produto inexistente
+- Pesquisar produto inexistente
 - Limpar o campo de pesquisa
 
 ### Edição
 
 - Alterar o nome
-- Alterar o código de barras
+- Alterar o código
 - Alterar o preço
 - Alterar a quantidade
 - Alterar a validade
-- Tentar utilizar um código duplicado
+- Tentar utilizar código duplicado
 - Repor um produto sem estoque
 
 ### Exclusão
 
-- Abrir a página de confirmação
+- Abrir a tela de confirmação
 - Cancelar a exclusão
 - Confirmar a exclusão
 - Verificar se o produto foi removido
@@ -599,40 +689,76 @@ A operação de venda funciona da seguinte maneira:
 ### Venda
 
 - Realizar uma venda válida
-- Conferir o cálculo do valor total
+- Conferir o valor total
 - Conferir a redução do estoque
 - Tentar vender quantidade zero
 - Tentar vender acima do estoque
-- Vender todo o estoque disponível
-- Conferir o produto na página Em falta
+- Vender todo o estoque
+- Conferir o produto na central
+
+### Central de estoque
+
+- Conferir produtos sem estoque
+- Conferir produtos com estoque baixo
+- Conferir produtos próximos do vencimento
+- Conferir produtos vencidos
+- Conferir produtos regulares
+- Utilizar os filtros
+- Utilizar a pesquisa
+- Repor o estoque de um produto
 
 ### Interface
 
+- Conferir a tela de carregamento
+- Informar nome e data
+- Alterar os dados do usuário
 - Testar o tema claro
 - Testar o tema escuro
-- Atualizar a página e verificar se o tema permanece salvo
-- Conferir a tela de carregamento
-- Navegar por todas as páginas
-- Testar o sistema em uma janela menor
-- Conferir as máscaras de preço e quantidade
+- Atualizar a página
+- Navegar por todas as telas
+- Testar em uma janela menor
 
 ---
 
 ## Compilação
 
-A solução foi recompilada em modo Release com o seguinte resultado:
+A solução foi recompilada em modo Release com sucesso.
 
 ```text
-3 projetos compilados com sucesso
+3 projetos compilados
 0 falhas
 0 avisos
 ```
 
 ---
 
+## Diferenciais implementados
+
+Além dos requisitos obrigatórios, o sistema possui:
+
+- Central Inteligente de Estoque e Validade
+- Classificação automática por prioridade
+- Alertas de produtos vencidos
+- Alertas de validade próxima
+- Alertas de estoque baixo
+- Pesquisa em tempo real
+- Página de produtos sem estoque
+- Reposição de estoque
+- Indicadores na página inicial
+- Tema claro e escuro
+- Preferência de tema salva
+- Tela de carregamento da studios.ti
+- Identificação personalizada do usuário
+- Nome e data exibidos no cabeçalho
+- Máscaras brasileiras
+- Interface responsiva
+- Mensagens em português
+
+---
+
 ## Melhorias futuras
 
-Possíveis melhorias para versões futuras:
+Possíveis melhorias para próximas versões:
 
 - Histórico de vendas
 - Cadastro de clientes
@@ -645,6 +771,7 @@ Possíveis melhorias para versões futuras:
 - Dashboard com gráficos
 - Exportação de relatórios
 - Registro de data e horário das vendas
+- Utilização da data de referência nos cálculos de validade
 
 ---
 

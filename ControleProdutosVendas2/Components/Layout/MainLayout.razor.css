@@ -84,8 +84,8 @@
 }
 
 /*
-    ::deep é necessário porque NavLink é um componente
-    e o link HTML é criado internamente pelo Blazor.
+   ::deep é necessário porque NavLink gera
+   internamente um elemento <a>.
 */
 
 ::deep .navigation-link {
@@ -122,7 +122,6 @@
     }
 
         ::deep .navigation-link.active::after {
-            content: "";
             position: absolute;
             right: 13px;
             bottom: 3px;
@@ -130,6 +129,7 @@
             height: 2px;
             border-radius: 999px;
             background: linear-gradient( 90deg, transparent, #60a5fa, transparent );
+            content: "";
         }
 
 ::deep .navigation-icon {
@@ -142,6 +142,112 @@
     stroke-linecap: round;
     stroke-linejoin: round;
 }
+
+/* =========================================================
+   BOTÃO CENTRAL DE ESTOQUE
+   ========================================================= */
+
+::deep .navigation-link-central {
+    position: relative;
+    overflow: hidden;
+    padding-right: 10px;
+    border-color: rgba(96, 165, 250, 0.18);
+    background: linear-gradient( 135deg, rgba(59, 130, 246, 0.09), rgba(30, 64, 175, 0.035) );
+}
+
+    ::deep .navigation-link-central::before {
+        position: absolute;
+        top: -33px;
+        right: -32px;
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        background: rgba(59, 130, 246, 0.1);
+        content: "";
+        pointer-events: none;
+        transition: background-color 0.22s ease, transform 0.22s ease;
+    }
+
+    ::deep .navigation-link-central:hover {
+        border-color: rgba(96, 165, 250, 0.45);
+        background: linear-gradient( 135deg, rgba(59, 130, 246, 0.18), rgba(30, 64, 175, 0.08) );
+        color: #dbeafe;
+        box-shadow: 0 9px 24px rgba(37, 99, 235, 0.15), inset 0 0 0 1px rgba(96, 165, 250, 0.04);
+    }
+
+        ::deep .navigation-link-central:hover::before {
+            background: rgba(59, 130, 246, 0.18);
+            transform: scale(1.14);
+        }
+
+    ::deep .navigation-link-central.active {
+        border-color: rgba(96, 165, 250, 0.58);
+        background: linear-gradient( 135deg, rgba(37, 99, 235, 0.31), rgba(30, 64, 175, 0.17) );
+        color: #ffffff;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.09), 0 10px 28px rgba(37, 99, 235, 0.18);
+    }
+
+        ::deep .navigation-link-central.active::after {
+            right: 12px;
+            left: 12px;
+            background: linear-gradient( 90deg, transparent, #93c5fd, transparent );
+        }
+
+::deep .central-icon-shell {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+::deep .central-navigation-icon {
+    color: #60a5fa;
+}
+
+::deep .navigation-link-central.active .central-navigation-icon {
+    color: #bfdbfe;
+}
+
+::deep .central-status-dot {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 6px;
+    height: 6px;
+    border: 1px solid #111827;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 8px rgba(52, 211, 153, 0.85);
+}
+
+::deep .central-new-badge {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 18px;
+    padding: 3px 6px;
+    border: 1px solid rgba(96, 165, 250, 0.29);
+    border-radius: 999px;
+    background: rgba(59, 130, 246, 0.14);
+    color: #93c5fd;
+    font-size: 0.5rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    line-height: 1;
+}
+
+::deep .navigation-link-central.active .central-new-badge {
+    border-color: rgba(191, 219, 254, 0.36);
+    background: rgba(191, 219, 254, 0.13);
+    color: #dbeafe;
+}
+
+/* =========================================================
+   BOTÃO DE TEMA
+   ========================================================= */
 
 .theme-toggle {
     display: inline-flex;
@@ -190,6 +296,10 @@
         stroke-linejoin: round;
     }
 
+/* =========================================================
+   CONTEÚDO E RODAPÉ
+   ========================================================= */
+
 .app-main {
     flex: 1;
 }
@@ -226,6 +336,16 @@
 .footer-project {
     color: var(--text-muted);
     font-size: 0.78rem;
+}
+
+/* =========================================================
+   RESPONSIVIDADE
+   ========================================================= */
+
+@media (max-width: 1080px) {
+    ::deep .central-new-badge {
+        display: none;
+    }
 }
 
 @media (max-width: 940px) {
@@ -272,6 +392,15 @@
 
     ::deep .navigation-link {
         width: 100%;
+    }
+
+    ::deep .navigation-link-central {
+        padding-right: 13px;
+    }
+
+    ::deep .central-new-badge {
+        display: inline-flex;
+        margin-left: auto;
     }
 
     .theme-toggle {

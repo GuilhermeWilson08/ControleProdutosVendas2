@@ -1,0 +1,438 @@
+﻿html.splash-active,
+html.splash-active body {
+    overflow: hidden;
+}
+
+.studio-splash {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    overflow: hidden;
+    background: radial-gradient( circle at 18% 22%, rgba(37, 99, 235, 0.24), transparent 31% ), radial-gradient( circle at 82% 76%, rgba(59, 130, 246, 0.16), transparent 29% ), linear-gradient( 145deg, #030812, #071224 52%, #08172d );
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.65s ease, visibility 0.65s ease;
+}
+
+    .studio-splash.is-leaving {
+        opacity: 0;
+        visibility: hidden;
+    }
+
+.studio-splash-grid {
+    position: absolute;
+    inset: 0;
+    opacity: 0.16;
+    background-image: linear-gradient( rgba(96, 165, 250, 0.1) 1px, transparent 1px ), linear-gradient( 90deg, rgba(96, 165, 250, 0.1) 1px, transparent 1px );
+    background-size: 48px 48px;
+    mask-image: linear-gradient( to bottom, transparent, #000 22%, #000 78%, transparent );
+    animation: studio-grid-move 10s linear infinite;
+}
+
+.studio-splash-glow {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 620px;
+    height: 620px;
+    border-radius: 50%;
+    background: rgba(37, 99, 235, 0.09);
+    filter: blur(60px);
+    transform: translate(-50%, -50%);
+    animation: studio-glow-pulse 3.2s ease-in-out infinite;
+}
+
+.studio-splash-panel {
+    position: relative;
+    z-index: 2;
+    width: min(760px, 100%);
+    padding: 54px 58px 48px;
+    overflow: hidden;
+    border: 1px solid rgba(96, 165, 250, 0.2);
+    border-radius: 30px;
+    background: linear-gradient( 145deg, rgba(15, 27, 49, 0.91), rgba(5, 13, 27, 0.96) );
+    box-shadow: 0 40px 120px rgba(0, 0, 0, 0.52), inset 0 0 0 1px rgba(255, 255, 255, 0.025);
+    backdrop-filter: blur(24px);
+    opacity: 0;
+    transform: translateY(20px) scale(0.985);
+    transition: opacity 0.55s ease, transform 0.55s ease;
+}
+
+.studio-splash.is-running .studio-splash-panel {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+.studio-splash-panel::before {
+    position: absolute;
+    top: -170px;
+    right: -150px;
+    width: 390px;
+    height: 390px;
+    border: 1px solid rgba(96, 165, 250, 0.15);
+    border-radius: 50%;
+    background: rgba(37, 99, 235, 0.08);
+    content: "";
+}
+
+.studio-splash-panel::after {
+    position: absolute;
+    right: 65px;
+    bottom: -150px;
+    width: 290px;
+    height: 290px;
+    border: 1px solid rgba(96, 165, 250, 0.1);
+    border-radius: 50%;
+    content: "";
+}
+
+.studio-splash-header {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.studio-splash-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.studio-splash-symbol-area {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+}
+
+.studio-splash-orbit {
+    position: absolute;
+    inset: -7px;
+    border: 1px solid rgba(96, 165, 250, 0.24);
+    border-top-color: #60a5fa;
+    border-radius: 50%;
+    animation: studio-orbit 2.2s linear infinite;
+}
+
+    .studio-splash-orbit::after {
+        position: absolute;
+        top: 4px;
+        right: 8px;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #60a5fa;
+        box-shadow: 0 0 12px rgba(96, 165, 250, 0.95);
+        content: "";
+    }
+
+.studio-splash-symbol {
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    border: 1px solid rgba(147, 197, 253, 0.22);
+    border-radius: 16px;
+    background: linear-gradient( 135deg, #3b82f6, #172554 );
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    box-shadow: 0 15px 38px rgba(37, 99, 235, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.studio-splash-wordmark {
+    display: flex;
+    flex-direction: column;
+}
+
+.studio-splash-name {
+    color: #ffffff;
+    font-size: 1.28rem;
+    font-weight: 850;
+    letter-spacing: -0.035em;
+}
+
+    .studio-splash-name span {
+        color: #60a5fa;
+    }
+
+.studio-splash-product {
+    margin-top: 4px;
+    color: #8797b0;
+    font-size: 0.71rem;
+    font-weight: 650;
+}
+
+.studio-splash-system {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 31px;
+    padding: 6px 11px;
+    border: 1px solid rgba(52, 211, 153, 0.17);
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.07);
+    color: #86efac;
+    font-size: 0.64rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+}
+
+.studio-splash-system-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 10px rgba(52, 211, 153, 0.9);
+    animation: studio-status-pulse 1.3s ease-in-out infinite;
+}
+
+.studio-splash-content {
+    position: relative;
+    z-index: 2;
+    margin-top: 76px;
+}
+
+.studio-splash-eyebrow {
+    display: block;
+    margin-bottom: 14px;
+    color: #60a5fa;
+    font-size: 0.67rem;
+    font-weight: 900;
+    letter-spacing: 0.19em;
+}
+
+/*
+   O título agora é uma DIV.
+   Isso impede que estilos globais de H1
+   criem o contorno branco.
+*/
+
+.studio-splash-title {
+    position: relative;
+    z-index: 3;
+    display: block;
+    max-width: 590px;
+    margin: 0;
+    padding: 0;
+    border: 0 !important;
+    outline: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #ffffff;
+    font-size: clamp(2.15rem, 5vw, 4rem);
+    font-weight: 880;
+    line-height: 1.02;
+    letter-spacing: -0.055em;
+    text-decoration: none !important;
+}
+
+    .studio-splash-title::before,
+    .studio-splash-title::after {
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
+        border: 0 !important;
+        background: transparent !important;
+        content: none !important;
+    }
+
+.studio-splash-description {
+    max-width: 540px;
+    margin: 20px 0 0;
+    color: #a5b3c7;
+    font-size: 0.88rem;
+    line-height: 1.7;
+}
+
+.studio-splash-loading {
+    position: relative;
+    z-index: 2;
+    margin-top: 58px;
+}
+
+.studio-splash-loading-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 11px;
+}
+
+.studio-splash-status {
+    color: #c6d2e3;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.studio-splash-percentage {
+    color: #60a5fa;
+    font-size: 0.7rem;
+    font-weight: 850;
+    font-variant-numeric: tabular-nums;
+}
+
+.studio-splash-progress {
+    position: relative;
+    height: 5px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.12);
+}
+
+.studio-splash-progress-bar {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0;
+    border-radius: inherit;
+    background: linear-gradient( 90deg, #2563eb, #60a5fa, #93c5fd );
+    box-shadow: 0 0 18px rgba(96, 165, 250, 0.48);
+    transition: width 0.45s ease;
+}
+
+    .studio-splash-progress-bar::after {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient( 90deg, transparent, rgba(255, 255, 255, 0.7), transparent );
+        content: "";
+        transform: translateX(-100%);
+        animation: studio-progress-shine 1.15s linear infinite;
+    }
+
+.studio-splash-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 18px;
+}
+
+.studio-splash-step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #64748b;
+    font-size: 0.62rem;
+    font-weight: 700;
+    transition: color 0.25s ease;
+}
+
+.studio-splash-step-dot {
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #334155;
+    transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.studio-splash-step.active {
+    color: #c6d2e3;
+}
+
+    .studio-splash-step.active .studio-splash-step-dot {
+        background: #60a5fa;
+        box-shadow: 0 0 9px rgba(96, 165, 250, 0.9);
+    }
+
+.studio-splash-step.completed {
+    color: #86efac;
+}
+
+    .studio-splash-step.completed .studio-splash-step-dot {
+        background: #34d399;
+        box-shadow: 0 0 9px rgba(52, 211, 153, 0.75);
+    }
+
+@keyframes studio-orbit {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes studio-grid-move {
+    from {
+        transform: translateY(0);
+    }
+
+    to {
+        transform: translateY(48px);
+    }
+}
+
+@keyframes studio-glow-pulse {
+    0%, 100% {
+        opacity: 0.6;
+        transform: translate(-50%, -50%) scale(0.92);
+    }
+
+    50% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.08);
+    }
+}
+
+@keyframes studio-status-pulse {
+    0%, 100% {
+        opacity: 0.55;
+        transform: scale(0.85);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.15);
+    }
+}
+
+@keyframes studio-progress-shine {
+    to {
+        transform: translateX(100%);
+    }
+}
+
+@media (max-width: 720px) {
+    .studio-splash {
+        padding: 14px;
+    }
+
+    .studio-splash-panel {
+        padding: 32px 24px 28px;
+        border-radius: 22px;
+    }
+
+    .studio-splash-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .studio-splash-system {
+        display: none;
+    }
+
+    .studio-splash-content {
+        margin-top: 55px;
+    }
+
+    .studio-splash-title {
+        font-size: 2.45rem;
+    }
+
+    .studio-splash-description {
+        font-size: 0.8rem;
+    }
+
+    .studio-splash-loading {
+        margin-top: 42px;
+    }
+
+    .studio-splash-steps {
+        grid-template-columns: 1fr;
+    }
+}

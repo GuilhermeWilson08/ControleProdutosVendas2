@@ -1,5 +1,11 @@
 ﻿@inherits LayoutComponentBase
 
+@using System.ComponentModel.DataAnnotations
+@using System.Linq
+@using Microsoft.JSInterop
+
+@inject IJSRuntime JS
+
 <div class="app-shell">
 
     <header class="app-header">
@@ -7,8 +13,8 @@
         <div class="header-container">
 
             <a href="/"
-               class="brand"
-               aria-label="studios.ti - Página inicial">
+                   class="brand"
+                   aria-label="studios.ti - Página inicial">
 
                 <span class="brand-mark">
                     st
@@ -47,9 +53,7 @@
 
                         </svg>
 
-                        <span>
-                            Início
-                        </span>
+                        <span>Início</span>
 
                     </NavLink>
 
@@ -67,33 +71,50 @@
 
                         </svg>
 
-                        <span>
-                            Produtos
-                        </span>
+                        <span>Produtos</span>
 
                     </NavLink>
 
-                    <NavLink href="/produtos/sem-estoque"
-                             Match="NavLinkMatch.All"
-                             class="navigation-link">
+                    <NavLink href="/estoque"
+                             Match="NavLinkMatch.Prefix"
+                             class="navigation-link navigation-link-central"
+                             title="Abrir Central de Estoque e Validade">
 
-                        <svg class="navigation-icon"
-                             viewBox="0 0 24 24"
-                             aria-hidden="true">
+                        <span class="central-icon-shell">
 
-                            <path d="M12 3 2.8 19h18.4L12 3Z"></path>
-                            <path d="M12 9v4.5"></path>
-                            <path d="M12 17h.01"></path>
+                            <svg class="navigation-icon central-navigation-icon"
+                                 viewBox="0 0 24 24"
+                                 aria-hidden="true">
 
-                        </svg>
+                                <circle cx="12"
+                                        cy="12"
+                                        r="8">
+                                </circle>
 
-                        <span>
-                            Em falta
+                                <circle cx="12"
+                                        cy="12"
+                                        r="3">
+                                </circle>
+
+                                <path d="M12 2v3"></path>
+                                <path d="M12 19v3"></path>
+                                <path d="M2 12h3"></path>
+                                <path d="M19 12h3"></path>
+
+                            </svg>
+
+                            <span class="central-status-dot"
+                                  aria-hidden="true">
+                            </span>
+
                         </span>
+
+                        <span>Central</span>
 
                     </NavLink>
 
                     <NavLink href="/vendas"
+                             Match="NavLinkMatch.Prefix"
                              class="navigation-link">
 
                         <svg class="navigation-icon"
@@ -101,10 +122,12 @@
                              aria-hidden="true">
 
                             <path d="M4 5h2l2.2 9.2h8.9L20 8H7"></path>
+
                             <circle cx="10"
                                     cy="18.5"
                                     r="1.2">
                             </circle>
+
                             <circle cx="17"
                                     cy="18.5"
                                     r="1.2">
@@ -112,9 +135,7 @@
 
                         </svg>
 
-                        <span>
-                            Venda
-                        </span>
+                        <span>Venda</span>
 
                     </NavLink>
 
@@ -163,6 +184,32 @@
 
                 </button>
 
+                @if (perfilCarregado && perfilSalvo)
+                {
+                    <button type="button"
+                            class="user-welcome"
+                            title="Alterar nome e data"
+                            @onclick="AbrirPerfil">
+
+                        <span class="user-welcome-avatar">
+                            @InicialUsuario
+                        </span>
+
+                        <span class="user-welcome-content">
+
+                            <span class="user-welcome-message">
+                                Bem-vindo, @PrimeiroNome
+                            </span>
+
+                            <span class="user-welcome-date">
+                                @perfilAtual.DataReferencia.ToString("dd/MM/yyyy")
+                            </span>
+
+                        </span>
+
+                    </button>
+                }
+
             </div>
 
         </div>
@@ -170,7 +217,9 @@
     </header>
 
     <main class="app-main">
+
         @Body
+
     </main>
 
     <footer class="app-footer">
@@ -198,3 +247,496 @@
     </footer>
 
 </div>
+
+@if (perfilCarregado && mostrarPerfil)
+{
+    <div class="profile-overlay"
+         @onclick="FecharPerfilAoClicarFora">
+
+        <section class="profile-modal"
+                 role="dialog"
+                 aria-modal="true"
+                 aria-labelledby="profile-title"
+                 @onclick:stopPropagation="true">
+
+            <div class="profile-modal-grid">
+
+                <div class="profile-presentation">
+
+                    <div>
+
+                        <div class="profile-company">
+
+                            <span class="profile-company-mark">
+                                st
+                            </span>
+
+                            <span class="profile-company-text">
+
+                                <strong>
+                                    studios.ti
+                                </strong>
+
+                                <span>
+                                    Controle de Produtos e Vendas
+                                </span>
+
+                            </span>
+
+                        </div>
+
+                        <div class="profile-presentation-content">
+
+                            <span class="profile-eyebrow">
+                                ACESSO AO SISTEMA
+                            </span>
+
+                            <h2>
+                                Seja bem-vindo.
+                            </h2>
+
+                            <p>
+                                Informe seu nome e a data de referência
+                                para iniciar o acompanhamento do estoque
+                                e da validade dos produtos.
+                            </p>
+
+                            <div class="profile-reference-card">
+
+                                <span class="profile-reference-icon">
+
+                                    <svg viewBox="0 0 24 24"
+                                         aria-hidden="true">
+
+                                        <rect x="4"
+                                              y="5"
+                                              width="16"
+                                              height="15"
+                                              rx="2">
+                                        </rect>
+
+                                        <path d="M8 3v4"></path>
+                                        <path d="M16 3v4"></path>
+                                        <path d="M4 10h16"></path>
+
+                                    </svg>
+
+                                </span>
+
+                                <span class="profile-reference-text">
+
+                                    <strong>
+                                        Data de referência
+                                    </strong>
+
+                                    <span>
+                                        A data informada identifica o momento
+                                        utilizado para acompanhar validade,
+                                        reposição e estoque.
+                                    </span>
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="profile-form-area">
+
+                    <div class="profile-form-header">
+
+                        <span>
+                            IDENTIFICAÇÃO
+                        </span>
+
+                        <h3 id="profile-title">
+                            Informe seus dados
+                        </h3>
+
+                        <p>
+                            Seus dados ficam salvos somente neste navegador.
+                            Você poderá alterá-los depois pelo cabeçalho.
+                        </p>
+
+                    </div>
+
+                    <EditForm Model="@perfilFormulario"
+                              OnValidSubmit="@SalvarPerfilAsync">
+
+                        <DataAnnotationsValidator />
+
+                        <div class="profile-field">
+
+                            <label class="profile-label"
+                                   for="profile-name">
+
+                                Seu nome
+
+                            </label>
+
+                            <div class="profile-input-wrapper">
+
+                                <svg class="profile-input-icon"
+                                     viewBox="0 0 24 24"
+                                     aria-hidden="true">
+
+                                    <circle cx="12"
+                                            cy="8"
+                                            r="4">
+                                    </circle>
+
+                                    <path d="M4 21a8 8 0 0 1 16 0"></path>
+
+                                </svg>
+
+                                <InputText id="profile-name"
+                                           class="profile-input"
+                                           placeholder="Digite seu nome"
+                                           autocomplete="name"
+                                           @bind-Value="perfilFormulario.Nome" />
+
+                            </div>
+
+                            <ValidationMessage For="@(() => perfilFormulario.Nome)"
+                                               class="profile-validation" />
+
+                        </div>
+
+                        <div class="profile-field">
+
+                            <label class="profile-label"
+                                   for="profile-date">
+
+                                Data de referência
+
+                            </label>
+
+                            <div class="profile-input-wrapper">
+
+                                <svg class="profile-input-icon"
+                                     viewBox="0 0 24 24"
+                                     aria-hidden="true">
+
+                                    <rect x="4"
+                                          y="5"
+                                          width="16"
+                                          height="15"
+                                          rx="2">
+                                    </rect>
+
+                                    <path d="M8 3v4"></path>
+                                    <path d="M16 3v4"></path>
+                                    <path d="M4 10h16"></path>
+
+                                </svg>
+
+                                <InputDate id="profile-date"
+                                           class="profile-input"
+                                           @bind-Value="perfilFormulario.DataReferencia" />
+
+                            </div>
+
+                        </div>
+
+                        <div class="profile-form-actions">
+
+                            <button type="submit"
+                                    class="profile-submit"
+                                    disabled="@salvandoPerfil">
+
+                                @if (salvandoPerfil)
+                                {
+                                    <span>
+                                        Salvando...
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span>
+                                        Entrar no sistema
+                                    </span>
+
+                                    <svg viewBox="0 0 24 24"
+                                         aria-hidden="true">
+
+                                        <path d="M5 12h14"></path>
+                                        <path d="m14 7 5 5-5 5"></path>
+
+                                    </svg>
+                                }
+
+                            </button>
+
+                            @if (!exigindoConfirmacaoInicial && perfilSalvo)
+                            {
+                                <button type="button"
+                                        class="profile-cancel"
+                                        @onclick="FecharPerfil">
+
+                                    Cancelar
+
+                                </button>
+                            }
+
+                        </div>
+
+                        <div class="profile-privacy">
+
+                            <svg viewBox="0 0 24 24"
+                                 aria-hidden="true">
+
+                                <rect x="5"
+                                      y="10"
+                                      width="14"
+                                      height="10"
+                                      rx="2">
+                                </rect>
+
+                                <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+
+                            </svg>
+
+                            <span>
+                                Nenhuma informação é enviada para serviços externos.
+                            </span>
+
+                        </div>
+
+                    </EditForm>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+}
+
+@code {
+    private UsuarioPerfil perfilAtual = new();
+
+    private UsuarioPerfil perfilFormulario = new();
+
+    private bool perfilCarregado;
+
+    private bool perfilSalvo;
+
+    private bool mostrarPerfil;
+
+    private bool salvandoPerfil;
+
+    private bool exigindoConfirmacaoInicial;
+
+    private string InicialUsuario
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(perfilAtual.Nome))
+            {
+                return "U";
+            }
+
+            return perfilAtual.Nome
+                .Trim()
+                .Substring(0, 1)
+                .ToUpperInvariant();
+        }
+    }
+
+    private string PrimeiroNome
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(perfilAtual.Nome))
+            {
+                return "Usuário";
+            }
+
+            return perfilAtual.Nome
+                .Trim()
+                .Split(
+                    ' ',
+                    StringSplitOptions.RemoveEmptyEntries
+                )
+                .FirstOrDefault()
+                ?? perfilAtual.Nome;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(
+        bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        try
+        {
+            await JS.InvokeVoidAsync(
+                "siteProfile.waitForSplash"
+            );
+
+            var perfilArmazenado =
+                await JS.InvokeAsync<UsuarioPerfil?>(
+                    "siteProfile.get"
+                );
+
+            if (perfilArmazenado is not null
+                && !string.IsNullOrWhiteSpace(perfilArmazenado.Nome))
+            {
+                perfilAtual =
+                    CopiarPerfil(perfilArmazenado);
+
+                perfilFormulario =
+                    CopiarPerfil(perfilArmazenado);
+
+                perfilSalvo = true;
+            }
+            else
+            {
+                perfilAtual =
+                    new UsuarioPerfil();
+
+                perfilFormulario =
+                    new UsuarioPerfil
+                    {
+                        DataReferencia = DateTime.Today
+                    };
+
+                perfilSalvo = false;
+            }
+
+            /*
+             * A tela aparece sempre que o sistema
+             * é iniciado ou atualizado.
+             */
+            exigindoConfirmacaoInicial = true;
+            mostrarPerfil = true;
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine(ex);
+
+            perfilAtual =
+                new UsuarioPerfil();
+
+            perfilFormulario =
+                new UsuarioPerfil
+                {
+                    DataReferencia = DateTime.Today
+                };
+
+            perfilSalvo = false;
+            exigindoConfirmacaoInicial = true;
+            mostrarPerfil = true;
+        }
+        finally
+        {
+            perfilCarregado = true;
+
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private void AbrirPerfil()
+    {
+        perfilFormulario =
+            CopiarPerfil(perfilAtual);
+
+        exigindoConfirmacaoInicial = false;
+        mostrarPerfil = true;
+    }
+
+    private void FecharPerfil()
+    {
+        if (exigindoConfirmacaoInicial || !perfilSalvo)
+        {
+            return;
+        }
+
+        perfilFormulario =
+            CopiarPerfil(perfilAtual);
+
+        mostrarPerfil = false;
+    }
+
+    private void FecharPerfilAoClicarFora()
+    {
+        if (!exigindoConfirmacaoInicial && perfilSalvo)
+        {
+            FecharPerfil();
+        }
+    }
+
+    private async Task SalvarPerfilAsync()
+    {
+        salvandoPerfil = true;
+
+        try
+        {
+            perfilFormulario.Nome =
+                perfilFormulario.Nome.Trim();
+
+            await JS.InvokeVoidAsync(
+                "siteProfile.save",
+                perfilFormulario.Nome,
+                perfilFormulario
+                    .DataReferencia
+                    .ToString("yyyy-MM-dd")
+            );
+
+            perfilAtual =
+                CopiarPerfil(perfilFormulario);
+
+            perfilSalvo = true;
+            exigindoConfirmacaoInicial = false;
+            mostrarPerfil = false;
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine(ex);
+        }
+        finally
+        {
+            salvandoPerfil = false;
+        }
+    }
+
+    private static UsuarioPerfil CopiarPerfil(
+        UsuarioPerfil perfil)
+    {
+        return new UsuarioPerfil
+        {
+            Nome = perfil.Nome,
+
+            DataReferencia =
+                perfil.DataReferencia == default
+                    ? DateTime.Today
+                    : perfil.DataReferencia
+        };
+    }
+
+    private sealed class UsuarioPerfil
+    {
+        [Required(
+            ErrorMessage = "Informe seu nome."
+        )]
+        [StringLength(
+            40,
+            MinimumLength = 2,
+            ErrorMessage =
+                "O nome deve possuir entre 2 e 40 caracteres."
+        )]
+        public string Nome { get; set; } =
+            string.Empty;
+
+        public DateTime DataReferencia { get; set; } =
+            DateTime.Today;
+    }
+}
